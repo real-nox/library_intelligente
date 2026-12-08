@@ -407,7 +407,7 @@ select {
   right: 18px;
   bottom: 96px;
   z-index: 30;
-  width: min(340px, calc(100% - 36px));
+  width: min(1000px, calc(100% - 36px));
   height: 660px;
   background: #fff;
   border: 1px solid var(--line);

@@ -1,171 +1,279 @@
 <?php
-/* chat.php : POST {"message": "..."} -> {"reply": "..."}
-   Données via data.php (get_products / get_rates) : fonctionne en mode local (JSON) et Supabase. */
-require __DIR__ . '/config.php';
-require_once __DIR__ . '/data.php';   // charge aussi rates.php
 
-$msg = trim(body()['message'] ?? '');
-if ($msg === '') {
-    out(['reply' => "Écrivez un titre, « top 5 », un prix (ex: livre à 100 DH) ou « tarifs d'impression »."]);
+require __DIR__ . '/config.php';
+require_once __DIR__ . '/data.php';
+require_once __DIR__ . '/algorithmes.php';
+
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
 }
 
-$lower = mb_strtolower($msg);
-$toFloat = fn(string $v): float => (float)str_replace(',', '.', $v);
+const HISTORY_SIZE = 6;   // 3 questions + 3 réponses
 
-/* ---------- Appel LLM (Groq) ---------- */
-function ask_llm(string $system, string $user, string $fallback): string {
+function groq(array $messages, bool $json = false): ?string {
+    $payload = ['model' => 'openai/gpt-oss-120b', 'messages' => $messages, 'reasoning_effort' => 'low'];
+    if ($json) $payload['response_format'] = ['type' => 'json_object'];
+
     $ch = curl_init('https://api.groq.com/openai/v1/chat/completions');
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_POST => true,
         CURLOPT_TIMEOUT => 20,
         CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . GROQ_API_KEY],
-        CURLOPT_POSTFIELDS => json_encode([
-            'model' => 'openai/gpt-oss-120b',
-            'messages' => [
-                ['role' => 'system', 'content' => $system],
-                ['role' => 'user', 'content' => $user],
-            ],
-        ]),
+        CURLOPT_POSTFIELDS => json_encode($payload),
     ]);
     $res = json_decode((string)curl_exec($ch), true);
-    curl_close($ch);
-    return $res['choices'][0]['message']['content'] ?? $fallback;
+    if (!isset($res['choices'][0]['message']['content'])) {
+        error_log('Groq: ' . ($res['error']['message'] ?? curl_error($ch) ?: 'réponse illisible'));
+        return null;
+    }
+    return $res['choices'][0]['message']['content'];
 }
 
-/* ---------- 0. TARIFS D'IMPRESSION / PHOTOCOPIE ---------- */
-if ($intent = detect_print_intent($lower)) {
-    $rates = get_rates();   // [] si données absentes ou invalides
-    if (!$rates) {
-        out(['reply' => "Les tarifs d'impression ne sont pas disponibles pour le moment."]);
-    }
-    $plain = describe_print_answer($rates, $intent);
-    $system = "Tu es l'assistant d'une librairie. Réponds dans la langue du client (français, arabe ou anglais), en 1 à 3 phrases maximum.\n"
-        . "Utilise UNIQUEMENT les tarifs ci-dessous. Ne recalcule rien, ne modifie aucun montant, n'invente aucun tarif ni service.\n"
-        . "Si la question dépasse ces informations, dis-le poliment et propose de demander en magasin.\n"
-        . "Écris les montants au format « 0,60 DH ».\n\nTarifs :\n" . $plain;
-    out(['reply' => ask_llm($system, $msg, $plain)]);
+/* Mémorise l'échange puis répond */
+function finish(string $user, string $reply): void {
+    $history = $_SESSION['history'] ?? [];
+    $history[] = ['role' => 'user', 'content' => $user];
+    $history[] = ['role' => 'assistant', 'content' => $reply];
+    $_SESSION['history'] = array_slice($history, -HISTORY_SIZE);
+    out(['reply' => $reply]);
 }
 
-/* ---------- Livres ---------- */
-$catalog = array_values(get_products());
-$inStock = array_values(array_filter($catalog, fn($p) => (int)$p['quantite'] > 0));
+function write_reply(string $user, string $data, string $fallback): void {
+    $system = "Tu es l'assistant chaleureux d'une librairie-papeterie. Réponds dans la langue du dernier message du client "
+        . "(français, arabe, darija ou anglais), de façon courte. Pas de Markdown ni de tableau.\n"
+        . "Pour les produits, prix, stocks, totaux et tarifs, utilise UNIQUEMENT les DONNÉES ci-dessous : "
+        . "ne recalcule rien et n'invente rien (ni horaires, ni adresse, ni livraison, ni remise). "
+        . "Si l'information manque, propose de demander en magasin.\n"
+        . "Pour une liste, mets une ligne par produit et garde les numéros.\n\nDONNÉES :\n" . $data;
+    $messages = array_merge(
+        [['role' => 'system', 'content' => $system]],
+        $_SESSION['history'] ?? [],
+        [['role' => 'user', 'content' => $user]]
+    );
+    finish($user, groq($messages) ?? $fallback);
+}
 
-$sortBy = function (array $list, callable $cmp): array {
-    usort($list, $cmp);
-    return $list;
-};
-$byPriceAsc  = fn($a, $b) => (float)$a['prix'] <=> (float)$b['prix'];
-$byPriceDesc = fn($a, $b) => (float)$b['prix'] <=> (float)$a['prix'];
+/* minuscules sans accents */
+function normalize(string $s): string {
+    return strtr(mb_strtolower($s), [
+        'à'=>'a','â'=>'a','ä'=>'a','é'=>'e','è'=>'e','ê'=>'e','ë'=>'e','î'=>'i','ï'=>'i',
+        'ô'=>'o','ö'=>'o','ù'=>'u','û'=>'u','ü'=>'u','ç'=>'c','’'=>"'",
+    ]);
+}
 
-$items = [];
-$mode = 'search';
-$contextNote = '';
-
-/* 1. PRÉDICTION / RECHERCHE PAR PRIX */
-if (preg_match('/entre\s+(\d+(?:[.,]\d+)?)\s*(?:dh|dhs|dirhams?|mad)?\s+et\s+(\d+(?:[.,]\d+)?)/iu', $lower, $m)) {
-    // Fourchette : "entre 50 et 120 dh"
-    $min = min($toFloat($m[1]), $toFloat($m[2]));
-    $max = max($toFloat($m[1]), $toFloat($m[2]));
-    $items = array_slice($sortBy(
-        array_filter($inStock, fn($p) => (float)$p['prix'] >= $min && (float)$p['prix'] <= $max),
-        $byPriceAsc
-    ), 0, 5);
-    $mode = 'price';
-    $contextNote = "Livres disponibles entre {$min} DH et {$max} DH.";
-
-} elseif (preg_match('/(?:moins\s+de|max(?:imum)?|jusqu[\'’]?[aà]|inf[ée]rieur\s+[aà]|budget(?:\s+de)?|under|<=?)\s*(\d+(?:[.,]\d+)?)/iu', $lower, $m)) {
-    // Budget maximum : "moins de 100 dh", "budget 80"
-    $max = $toFloat($m[1]);
-    $items = array_slice($sortBy(
-        array_filter($inStock, fn($p) => (float)$p['prix'] <= $max),
-        $byPriceDesc
-    ), 0, 5);
-    $mode = 'price';
-    $contextNote = "Meilleurs choix disponibles à {$max} DH ou moins.";
-
-} elseif (preg_match('/(?:plus\s+de|min(?:imum)?|[aà]\s+partir\s+de|sup[ée]rieur\s+[aà]|over|>=?)\s*(\d+(?:[.,]\d+)?)/iu', $lower, $m)) {
-    // Prix minimum : "plus de 150 dh"
-    $min = $toFloat($m[1]);
-    $items = array_slice($sortBy(
-        array_filter($inStock, fn($p) => (float)$p['prix'] >= $min),
-        $byPriceAsc
-    ), 0, 5);
-    $mode = 'price';
-    $contextNote = "Livres disponibles à partir de {$min} DH.";
-
-} elseif (
-    preg_match('/(\d+(?:[.,]\d+)?)\s*(?:dh|dhs|dirhams?|mad)\b/iu', $lower, $m) ||
-    preg_match('/(?:prix(?:\s+de)?|autour\s+de|environ|vers|pr[ée]diction(?:\s+de)?|[aà])\s*(\d+(?:[.,]\d+)?)\b/iu', $lower, $m) ||
-    (preg_match('/^\d+(?:[.,]\d+)?$/', $lower, $m) && $toFloat($m[0]) < 1500)
-) {
-    // Prédiction par prix cible : "100 dh", "livre à 85", "prédiction prix 120"
-    $target = $toFloat($m[1] ?? $m[0]);
-    $items = array_slice($sortBy(
-        $inStock,
-        fn($a, $b) => abs((float)$a['prix'] - $target) <=> abs((float)$b['prix'] - $target)
-    ), 0, 5);
-    $mode = 'price';
-    $contextNote = "Prédiction des livres les plus proches du prix cible de {$target} DH.";
-
-} elseif (preg_match('/\b(pas\s+cher|moins\s+cher|petit\s+prix|[ée]conomique|abordable|cheapest)\b/iu', $lower)) {
-    // Moins chers
-    $items = array_slice($sortBy($inStock, $byPriceAsc), 0, 5);
-    $mode = 'price';
-    $contextNote = "Les 5 livres les moins chers en stock.";
-
-} elseif (preg_match('/\b(plus\s+cher|haut\s+de\s+gamme|expensive)\b/iu', $lower)) {
-    // Plus chers
-    $items = array_slice($sortBy($inStock, $byPriceDesc), 0, 5);
-    $mode = 'price';
-    $contextNote = "Les 5 livres les plus chers en stock.";
-
-/* 2. TOP 5 LIVRES */
-} elseif (preg_match('/\b(top\s*5|top\s*cinq|top\s+livres?|meilleurs?\s+livres?|populaires?|best\s*sellers?|recommand\w*|أفضل)\b/iu', $lower)) {
-    // Remplacez le tri par "ventes" ou "note" si vous avez ces colonnes
-    $items = array_slice($sortBy(
-        $inStock,
-        fn($a, $b) => [(int)$b['quantite'], (int)$b['id']] <=> [(int)$a['quantite'], (int)$a['id']]
-    ), 0, 5);
-    $mode = 'top5';
-    $contextNote = "Voici le Top 5 des livres disponibles en librairie.";
-
-/* 3. RECHERCHE CLASSIQUE PAR TITRE */
-} else {
-    $words = array_values(array_filter(
-        preg_split('/[^\p{L}\p{N}]+/u', $lower),
-        fn($w) => mb_strlen($w) >= 3
-    ));
-    if (!$words) {
-        out(['reply' => "Pouvez-vous préciser le titre, « top 5 » ou un budget en DH ?"]);
-    }
-    $found = array_filter($catalog, function ($p) use ($words) {
-        foreach ($words as $w) {
-            if (mb_stripos((string)$p['titre'], $w) !== false) return true;
+/* Mots utiles, au singulier */
+function keywords(array $words): array {
+    $stop = ['les','des','une','pour','avec','est','que','qui','avez','vous','cherche','veux','voudrais',
+             'prix','combien','livre','article','produit','disponible','bonjour','svp','merci'];
+    $out = [];
+    foreach ($words as $w) {
+        foreach (preg_split('/[^\p{L}\p{N}]+/u', normalize((string)$w)) as $p) {
+            if (mb_strlen($p) > 3) $p = preg_replace('/[sx]$/u', '', $p);
+            if (mb_strlen($p) >= 2 && !in_array($p, $stop, true)
+                && !in_array($p, ['le','la','de','du','un','et','en','je','il','dh'], true)) {
+                $out[] = $p;
+            }
         }
-        return false;
-    });
-    $items = array_slice(array_values($found), 0, 5);
+    }
+    return array_values(array_unique($out));
 }
 
-if (!$items) {
-    $emptyMsg = $mode === 'price'
-        ? "Aucun livre disponible ne correspond à ce prix."
-        : "Je n'ai pas trouvé cet article. Essayez avec un titre, « top 5 » ou un prix en DH.";
-    out(['reply' => $emptyMsg]);
+/* Secours si Groq ne répond pas */
+function basic_analysis(string $msg): array {
+    $t = normalize($msg);
+    $a = ['intent' => 'search', 'keywords' => [$t]];
+    $num = '(\d+(?:[.,]\d+)?)';
+    $f = fn($v) => (float)str_replace(',', '.', $v);
+
+    if (preg_match('/\b(premier|1er|deuxieme|second|troisieme|quatrieme|cinquieme|dernier|[1-5] ?(?:e|eme))\b/u', $t, $m)) {
+        $map = ['premier'=>1,'1er'=>1,'deuxieme'=>2,'second'=>2,'troisieme'=>3,'quatrieme'=>4,'cinquieme'=>5,'dernier'=>-1];
+        return ['intent' => 'followup', 'positions' => [$map[$m[1]] ?? (int)$m[1]]];
+    }
+    if (preg_match('/\btop\b|meilleur|populaire|recommand/u', $t)) return ['intent' => 'top'];
+    if (preg_match("/entre $num\D+?$num/u", $t, $m)) {
+        return ['intent' => 'search', 'min_price' => min($f($m[1]), $f($m[2])), 'max_price' => max($f($m[1]), $f($m[2]))];
+    }
+    if (preg_match("/(?:moins de|budget|maximum|max)\D*?$num/u", $t, $m)) return ['intent' => 'search', 'max_price' => $f($m[1])];
+    if (preg_match("/(?:plus de|a partir de|minimum)\D*?$num/u", $t, $m)) return ['intent' => 'search', 'min_price' => $f($m[1])];
+    if (preg_match("/$num ?(?:dh|dirham|mad)/u", $t, $m)) return ['intent' => 'search', 'target_price' => $f($m[1])];
+    if (str_contains($t, 'moins cher')) return ['intent' => 'search', 'sort' => 'price_asc'];
+    if (str_contains($t, 'plus cher')) return ['intent' => 'search', 'sort' => 'price_desc'];
+    return $a;
 }
 
+function analyze(string $msg, array $shown): array {
+    $list = '';
+    foreach ($shown as $n => $p) $list .= ($n + 1) . '. ' . $p['titre'] . "\n";
+
+    $system = "Analyse le dernier message d'un client d'une librairie-papeterie. Réponds uniquement par un objet JSON :\n"
+        . '{"intent":"search|top|followup|print|chat","keywords":[],"min_price":null,"max_price":null,'
+        . '"target_price":null,"sort":null,"positions":[],"quantity":null,"print_question":null}' . "\n"
+        . "- search : produit, titre ou budget. keywords = mots du produit EN FRANÇAIS, au singulier, fautes corrigées.\n"
+        . "- top : recommandations ou meilleurs produits.\n"
+        . "- followup : parle des produits déjà affichés. positions = leurs numéros (-1 = dernier, [] = tous).\n"
+        . "- print : impression ou photocopie. print_question = question complète en français, avec le contexte précédent.\n"
+        . "- chat : salutation, remerciement ou autre.\n"
+        . "sort = price_asc, price_desc ou null. quantity = nombre d'exemplaires voulus.\n\n"
+        . "Produits affichés :\n" . ($list ?: "aucun\n");
+
+    $raw = groq(array_merge(
+        [['role' => 'system', 'content' => $system]],
+        $_SESSION['history'] ?? [],
+        [['role' => 'user', 'content' => $msg]]
+    ), true);
+    $a = $raw ? json_decode($raw, true) : null;
+    return is_array($a) && isset($a['intent']) ? $a : basic_analysis($msg);
+}
+
+$msg = mb_substr(trim((string)(body()['message'] ?? '')), 0, 500);
+if ($msg === '') {
+    out(['reply' => "Écrivez un produit, « top 5 », un budget ou « tarifs d'impression »."]);
+}
+
+$catalog = array_values(get_products());
+$byId = array_column($catalog, null, 'id');
+
+$shown = []; 
+foreach ($_SESSION['last_ids'] ?? [] as $id) {
+    if (isset($byId[$id])) $shown[] = $byId[$id];
+}
+
+/* ---------- Algorithmes (sans Groq) ---------- */
+$t = normalize($msg);
+if (preg_match('/k[- ]?means|segment|cluster/u', $t)) {
+    finish($msg, kmeans_reply($catalog, find_product($msg, $catalog)));
+}
+$linear = (bool)preg_match('/regression/u', $t);
+$forest = (bool)preg_match('/random ?forest|foret aleatoire/u', $t);
+if ($linear || $forest || preg_match('/\bestim/u', $t)) {
+    if (!$linear && !$forest) $linear = $forest = true;
+    $description = trim(preg_replace(
+        '/\b(estim\w*|regression|lineaire|random ?forest|foret aleatoire|prix|avec|pour|d\'un|de|du|le|la|un|une)\b/u',
+        ' ', $t));
+    $description = preg_replace('/\s+/', ' ', $description);
+    if ($description === '') finish($msg, "Précisez le produit, par exemple « estime prix cahier 200p ».");
+    finish($msg, price_reply($description, $catalog, $linear, $forest));
+}
+if (preg_match('/similaire|semblable|alternative/u', $t)) {
+    $p = find_product($msg, $catalog) ?? ($shown[0] ?? null);
+    if (!$p) finish($msg, "Similaire à quel produit ?");
+    $found = similar_products($p, $catalog);
+    if (!$found) finish($msg, "Aucun produit similaire à « {$p['titre']} » en stock.");
+    $lines = ["Produits similaires à {$p['titre']} :"];
+    foreach ($found as $n => $f) {
+        $lines[] = ($n + 1) . ". {$f['product']['titre']} : " . number_format((float)$f['product']['prix'], 2, ',', ' ')
+            . ' DH (similarité ' . round($f['score'] * 100) . ' %)';
+    }
+    $_SESSION['last_ids'] = array_map(fn($f) => $f['product']['id'], $found);
+    finish($msg, implode("\n", $lines));
+}
+
+$a = analyze($msg, $shown);
+$intent = $a['intent'];
+$number = fn($k) => is_numeric($a[$k] ?? null) ? (float)$a[$k] : null;
+$money = fn(float $v): string => number_format($v, 2, ',', ' ') . ' DH';
+
+/* ---------- Impression / photocopie ---------- */
+$printText = mb_strtolower((string)($a['print_question'] ?? ''));
+$printIntent = detect_print_intent(mb_strtolower($msg));
+if (!$printIntent && $intent === 'print' && $printText !== '') {
+    $printIntent = detect_print_intent($printText);
+}
+if ($printIntent) {
+    $rates = get_rates();
+    if (!$rates) finish($msg, "Les tarifs d'impression ne sont pas disponibles pour le moment.");
+    unset($_SESSION['last_ids']);
+    $plain = describe_print_answer($rates, $printIntent);
+    write_reply($msg, "Tarifs d'impression :\n" . $plain, $plain);
+}
+
+/* ---------- Conversation ---------- */
+if ($intent === 'chat' || $intent === 'print') {
+    write_reply(
+        $msg,
+        "Tu peux : chercher un produit, filtrer par budget, proposer un top 5, calculer un total, donner les tarifs d'impression.",
+        "Bonjour ! Cherchez un produit, demandez le « top 5 », un budget ou les tarifs d'impression."
+    );
+}
+
+/* ---------- Sélection des produits ---------- */
+$sort = $a['sort'] ?? null;
+$byPrice = fn($x, $y) => (float)$x['prix'] <=> (float)$y['prix'];
+$items = [];
+
+if ($intent === 'followup') {
+    if (!$shown) finish($msg, "De quel produit parlez-vous ? Donnez son nom ou demandez le « top 5 ».");
+
+    $positions = array_filter((array)($a['positions'] ?? []), 'is_numeric');
+    if (!$positions) $positions = range(1, count($shown));
+    foreach ($positions as $pos) {
+        $pos = (int)$pos === -1 ? count($shown) : (int)$pos;
+        if (isset($shown[$pos - 1])) $items[$pos] = $shown[$pos - 1];
+    }
+    if (!$items) finish($msg, "La liste contient " . count($shown) . " produit(s). Lequel voulez-vous ?");
+    if ($sort === 'price_asc' || $sort === 'price_desc') {
+        uasort($items, $byPrice);
+        if ($sort === 'price_desc') $items = array_reverse($items, true);
+        $items = array_slice($items, 0, 1, true);
+    }
+} else {
+    $min = $number('min_price');
+    $max = $number('max_price');
+    $target = $number('target_price');
+    $words = correct_words(keywords((array)($a['keywords'] ?? [])), $catalog);
+
+    $pool = array_filter($catalog, fn($p) =>
+        ($min === null || (float)$p['prix'] >= $min) && ($max === null || (float)$p['prix'] <= $max));
+    if (!$words) $pool = array_filter($pool, fn($p) => (int)$p['quantite'] > 0);
+
+    if ($words) {
+        $scores = [];
+        foreach ($pool as $k => $p) {
+            $text = normalize($p['titre'] . ' ' . ($p['categorie'] ?? ''));
+            $score = 0;
+            foreach ($words as $w) {
+                if (preg_match('/(?<![\p{L}\p{N}])' . preg_quote($w, '/') . '/u', $text)) $score++;
+            }
+            if ($score) $scores[$k] = $score;
+        }
+        arsort($scores);
+        if ($scores && $sort) $scores = array_filter($scores, fn($s) => $s === max($scores));
+        $pool = array_map(fn($k) => $pool[$k], array_keys($scores));
+    }
+
+    $pool = array_values($pool);
+    if ($sort === 'price_asc')       usort($pool, $byPrice);
+    elseif ($sort === 'price_desc')  usort($pool, fn($x, $y) => $byPrice($y, $x));
+    elseif ($target !== null)        usort($pool, fn($x, $y) => abs($x['prix'] - $target) <=> abs($y['prix'] - $target));
+    elseif ($intent === 'top')       usort($pool, fn($x, $y) => (int)$y['quantite'] <=> (int)$x['quantite']);
+    elseif (!$words && $max !== null) usort($pool, fn($x, $y) => $byPrice($y, $x));
+    elseif (!$words)                 usort($pool, $byPrice);
+
+    foreach (array_slice($pool, 0, 5) as $n => $p) $items[$n + 1] = $p;
+
+    if (!$items) finish($msg, "Je n'ai rien trouvé. Essayez un autre nom ou un autre budget.");
+    $_SESSION['last_ids'] = array_column($items, 'id');   // un suivi ne change pas la liste
+}
+
+/* ---------- Lignes et total (calculés par PHP) ---------- */
+$qty = max(1, min(1000, (int)($number('quantity') ?? 1)));
 $lines = [];
-foreach ($items as $idx => $i) {
-    $prefix = ($mode === 'top5') ? ($idx + 1) . '. ' : '- ';
-    $lines[] = $prefix . $i['titre'] . ' : ' . (float)$i['prix'] . ' DH. '
-        . ((int)$i['quantite'] > 0 ? 'Disponible.' : 'Actuellement épuisé.');
+$total = 0;
+$orderable = true;
+foreach ($items as $n => $p) {
+    $stock = (int)$p['quantite'];
+    $line = "$n. {$p['titre']} : " . $money((float)$p['prix']) . ', ' . ($stock > 0 ? 'disponible' : 'épuisé');
+    if ($qty > 1) {
+        $line .= " | $qty exemplaires = " . $money($qty * (float)$p['prix']);
+        if ($stock < $qty) { $line .= ' (stock insuffisant)'; $orderable = false; }
+    }
+    $total += $qty * (float)$p['prix'];
+    $lines[] = $line;
+}
+if ($intent === 'followup' && count($items) > 1) {
+    $lines[] = 'Total de ces produits (x' . $qty . ') : ' . $money($total) . ($orderable ? '' : ' (stock insuffisant)');
 }
 $plain = implode("\n", $lines);
 
-$systemPrompt = "Tu es l'assistant d'une librairie. Réponds dans la langue du client, en 1 à 4 phrases maximum.\n"
-    . $contextNote . "\n"
-    . "Cite UNIQUEMENT les livres de la liste ci-dessous, avec leur prix exact en DH et leur disponibilité. N'invente aucun livre, auteur, prix ni résumé.\n"
-    . "Garde l'ordre de la liste. Si le client cherche autre chose, invite-le à préciser un titre, « top 5 » ou un budget.\n\nLivres :\n" . $plain;
-
-out(['reply' => ask_llm($systemPrompt, $msg, $plain)]);
+write_reply($msg, "Produits :\n" . $plain, $plain);
