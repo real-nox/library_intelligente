@@ -146,14 +146,15 @@ if (preg_match('/k[- ]?means|segment|cluster/u', $t)) {
 }
 $linear = (bool)preg_match('/regression/u', $t);
 $forest = (bool)preg_match('/random ?forest|foret aleatoire/u', $t);
-if ($linear || $forest || preg_match('/\bestim/u', $t)) {
-    if (!$linear && !$forest) $linear = $forest = true;
+$neural = (bool)preg_match('/neurone|neural|\bmlp\b|\breseau/u', $t);
+if ($linear || $forest || $neural || preg_match('/\bestim/u', $t)) {
+    if (!$linear && !$forest && !$neural) $linear = $forest = $neural = true;
     $description = trim(preg_replace(
-        '/\b(estim\w*|regression|lineaire|random ?forest|foret aleatoire|prix|avec|pour|d\'un|de|du|le|la|un|une)\b/u',
+        '/\b(estim\w*|regression|lineaire|random ?forest|foret aleatoire|reseaux?|neurones?|neural\w*|mlp|prix|avec|pour|d\'un|de|des|du|le|la|un|une)\b/u',
         ' ', $t));
     $description = preg_replace('/\s+/', ' ', $description);
     if ($description === '') finish($msg, "Précisez le produit, par exemple « estime prix cahier 200p ».");
-    finish($msg, price_reply($description, $catalog, $linear, $forest));
+    finish($msg, price_reply($description, $catalog, $linear, $forest, $neural));
 }
 if (preg_match('/similaire|semblable|alternative/u', $t)) {
     $p = find_product($msg, $catalog) ?? ($shown[0] ?? null);

@@ -105,6 +105,80 @@ function forest_predict(array $forest, array $x): float {
     return $sum / count($forest);
 }
 
+/* ---------- 3. Réseau de neurones (perceptron multicouche) ----------
+   Entrée -> 1 couche cachée (tanh) -> 1 sortie linéaire (le prix).
+   Entraîné par descente de gradient stochastique (rétropropagation), erreur quadratique. */
+function mlp_train(array $X, array $y, int $hidden = 6, int $epochs = 100, float $lr = 0.05): array {
+    $n = count($X);
+    $d = count($X[0]);
+
+    // centrer-réduire chaque variable et le prix (le réseau apprend mal sur des échelles différentes)
+    $mean = $sd = [];
+    for ($j = 0; $j < $d; $j++) {
+        $col = array_column($X, $j);
+        $mean[$j] = array_sum($col) / $n;
+        $sd[$j] = sqrt(array_sum(array_map(fn($v) => ($v - $mean[$j]) ** 2, $col)) / $n) ?: 1;
+    }
+    $ym = array_sum($y) / $n;
+    $ys = sqrt(array_sum(array_map(fn($v) => ($v - $ym) ** 2, $y)) / $n) ?: 1;
+
+    $Z = $T = [];
+    foreach ($X as $i => $row) {
+        foreach ($row as $j => $v) $Z[$i][$j] = ($v - $mean[$j]) / $sd[$j];
+        $T[$i] = ($y[$i] - $ym) / $ys;
+    }
+
+    // poids initiaux aléatoires mais reproductibles
+    mt_srand(42);
+    $rand = fn() => (mt_rand() / mt_getrandmax() - 0.5) * 2 / sqrt($d);
+    $W1 = $b1 = $W2 = [];
+    for ($h = 0; $h < $hidden; $h++) {
+        for ($j = 0; $j < $d; $j++) $W1[$h][$j] = $rand();
+        $b1[$h] = 0.0;
+        $W2[$h] = $rand();
+    }
+    $b2 = 0.0;
+
+    for ($e = 0; $e < $epochs; $e++) {
+        $rate = $lr * (1 - 0.9 * $e / $epochs);          // le pas diminue au fil des époques
+        $order = range(0, $n - 1);
+        shuffle($order);
+        foreach ($order as $i) {
+            $z = $Z[$i];
+            // propagation avant
+            $a = [];
+            $out = $b2;
+            for ($h = 0; $h < $hidden; $h++) {
+                $s = $b1[$h];
+                for ($j = 0; $j < $d; $j++) $s += $W1[$h][$j] * $z[$j];
+                $a[$h] = tanh($s);
+                $out += $W2[$h] * $a[$h];
+            }
+            // rétropropagation
+            $err = $out - $T[$i];
+            for ($h = 0; $h < $hidden; $h++) {
+                $delta = $err * $W2[$h] * (1 - $a[$h] ** 2);
+                $W2[$h] -= $rate * $err * $a[$h];
+                $b1[$h] -= $rate * $delta;
+                for ($j = 0; $j < $d; $j++) $W1[$h][$j] -= $rate * $delta * $z[$j];
+            }
+            $b2 -= $rate * $err;
+        }
+    }
+    mt_srand();
+    return compact('W1', 'b1', 'W2', 'b2', 'mean', 'sd', 'ym', 'ys');
+}
+
+function mlp_predict(array $m, array $x): float {
+    $out = $m['b2'];
+    foreach ($m['W1'] as $h => $weights) {
+        $s = $m['b1'][$h];
+        foreach ($weights as $j => $w) $s += $w * (($x[$j] - $m['mean'][$j]) / $m['sd'][$j]);
+        $out += $m['W2'][$h] * tanh($s);
+    }
+    return max(0, $out * $m['ys'] + $m['ym']);
+}
+
 /* Erreur moyenne en DH par validation croisée (5 parties) */
 function cross_error(array $X, array $y, callable $train, callable $predict): float {
     $total = 0;
@@ -120,7 +194,7 @@ function cross_error(array $X, array $y, callable $train, callable $predict): fl
     return $total / count($X);
 }
 
-function price_reply(string $description, array $catalog, bool $linear, bool $forest): string {
+function price_reply(string $description, array $catalog, bool $linear, bool $forest, bool $neural = false): string {
     if (count($catalog) < 10) return "Il faut au moins 10 produits pour estimer un prix.";
     mt_srand(1);
     shuffle($catalog);
@@ -140,6 +214,7 @@ function price_reply(string $description, array $catalog, bool $linear, bool $fo
     foreach ([
         [$linear, 'Régression linéaire', 'linear_train', 'linear_predict'],
         [$forest, 'Random forest', 'forest_train', 'forest_predict'],
+        [$neural, 'Réseau de neurones (MLP)', 'mlp_train', 'mlp_predict'],
     ] as [$wanted, $name, $train, $predict]) {
         if (!$wanted) continue;
         $lines[] = "$name : " . $dh($predict($train($X, $y), $x))
