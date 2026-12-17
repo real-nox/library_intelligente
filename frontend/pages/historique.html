@@ -12,36 +12,215 @@
   <link rel="stylesheet" href="../css/site.css">
   <style>
     /* ===== Page historique : mêmes couleurs que le chatbot (bleu, soleil, bulles blanches) ===== */
-    .hist { max-width: 860px; margin: 0 auto; padding: 0 20px 60px }
-    .hist-bar { background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 6px 18px #0001; overflow: hidden }
-    .hist-bar-top { background: var(--blue); color: #fff; padding: 12px 16px; font-weight: 700; display: flex; align-items: center; gap: 10px }
-    .hist-bar-top svg { width: 26px; height: 26px; background: #fff; border-radius: 50%; padding: 2px; flex: none }
-    .hist-bar-top .count { margin-left: auto; font-weight: 400; font-size: .9rem; opacity: .9 }
-    .hist-tools { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px; align-items: center }
-    .hist-tools input { flex: 1 1 220px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; font: inherit }
-    .hist-tools input:focus { outline: 3px solid var(--sun); outline-offset: 0; border-color: var(--blue) }
-    .chip { border: 1.5px solid var(--blue); background: #fff; color: var(--blue); font-weight: 700; padding: 7px 14px; border-radius: 99px; cursor: pointer; font-family: inherit }
-    .chip.on, .chip:hover { background: var(--blue); color: #fff }
-    .chip:focus-visible, .btn-clear:focus-visible, .del:focus-visible { outline: 3px solid var(--sun) }
-    .btn-clear { border: 1.5px solid #C0392B; color: #C0392B; background: #fff; padding: 7px 14px; border-radius: 99px; font-weight: 700; cursor: pointer; font-family: inherit }
-    .btn-clear:hover { background: #C0392B; color: #fff }
-    .notice { background: var(--panel); border-top: 1px solid var(--line); padding: 8px 16px; font-size: .88rem; color: var(--muted) }
+    .hist {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 20px 60px
+    }
 
-    .day { display: flex; align-items: center; gap: 12px; margin: 28px 0 12px; font-weight: 800; color: var(--ink) }
-    .day::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--sun); flex: none }
-    .day::after { content: ""; flex: 1; height: 1px; background: var(--line) }
+    .hist-bar {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 6px 18px #0001;
+      overflow: hidden
+    }
 
-    .entry { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px }
-    .bubble { max-width: 85%; padding: 9px 12px; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere }
-    .bubble.me { background: var(--blue); color: #fff; align-self: flex-end }
-    .bubble.bot { background: #fff; border: 1px solid var(--line); align-self: flex-start }
-    .bubble a { color: inherit; font-weight: 700; text-decoration: underline }
-    .meta { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; color: var(--muted) }
-    .del { background: none; border: 0; color: var(--muted); cursor: pointer; font-family: inherit; font-size: .82rem }
-    .del:hover { color: #C0392B }
-    mark { background: var(--sun); color: var(--ink); border-radius: 3px; padding: 0 2px }
-    .empty { text-align: center; color: var(--muted); padding: 40px 10px }
-    .empty a { color: var(--blue); font-weight: 700 }
+    .hist-bar-top {
+      background: var(--blue);
+      color: #fff;
+      padding: 12px 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .hist-bar-top svg {
+      width: 26px;
+      height: 26px;
+      background: #fff;
+      border-radius: 50%;
+      padding: 2px;
+      flex: none
+    }
+
+    .hist-bar-top .count {
+      margin-left: auto;
+      font-weight: 400;
+      font-size: .9rem;
+      opacity: .9
+    }
+
+    .hist-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px;
+      align-items: center
+    }
+
+    .hist-tools input {
+      flex: 1 1 220px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      font: inherit
+    }
+
+    .hist-tools input:focus {
+      outline: 3px solid var(--sun);
+      outline-offset: 0;
+      border-color: var(--blue)
+    }
+
+    .chip {
+      border: 1.5px solid var(--blue);
+      background: #fff;
+      color: var(--blue);
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 99px;
+      cursor: pointer;
+      font-family: inherit
+    }
+
+    .chip.on,
+    .chip:hover {
+      background: var(--blue);
+      color: #fff
+    }
+
+    .chip:focus-visible,
+    .btn-clear:focus-visible,
+    .del:focus-visible {
+      outline: 3px solid var(--sun)
+    }
+
+    .btn-clear {
+      border: 1.5px solid #C0392B;
+      color: #C0392B;
+      background: #fff;
+      padding: 7px 14px;
+      border-radius: 99px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit
+    }
+
+    .btn-clear:hover {
+      background: #C0392B;
+      color: #fff
+    }
+
+    .notice {
+      background: var(--panel);
+      border-top: 1px solid var(--line);
+      padding: 8px 16px;
+      font-size: .88rem;
+      color: var(--muted)
+    }
+
+    .day {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 28px 0 12px;
+      font-weight: 800;
+      color: var(--ink)
+    }
+
+    .day::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--sun);
+      flex: none
+    }
+
+    .day::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--line)
+    }
+
+    .entry {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .bubble {
+      max-width: 85%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere
+    }
+
+    .bubble.me {
+      background: var(--blue);
+      color: #fff;
+      align-self: flex-end
+    }
+
+    .bubble.bot {
+      background: #fff;
+      border: 1px solid var(--line);
+      align-self: flex-start
+    }
+
+    .bubble a {
+      color: inherit;
+      font-weight: 700;
+      text-decoration: underline
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .82rem;
+      color: var(--muted)
+    }
+
+    .del {
+      background: none;
+      border: 0;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: .82rem
+    }
+
+    .del:hover {
+      color: #C0392B
+    }
+
+    mark {
+      background: var(--sun);
+      color: var(--ink);
+      border-radius: 3px;
+      padding: 0 2px
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 10px
+    }
+
+    .empty a {
+      color: var(--blue);
+      font-weight: 700
+    }
   </style>
 </head>
 
@@ -74,12 +253,18 @@
     <div class="hist">
       <section class="hist-bar" aria-label="Recherche et filtres">
         <div class="hist-bar-top">
-          <svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#F6CD3C" stroke-width="4" stroke-linecap="round"><path d="M32 3v7M32 54v7M3 32h7M54 32h7M11 11l5 5M48 48l5 5M53 11l-5 5M16 48l-5 5"/></g><circle cx="32" cy="32" r="14" fill="#F6CD3C"/></svg>
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <g stroke="#F6CD3C" stroke-width="4" stroke-linecap="round">
+              <path d="M32 3v7M32 54v7M3 32h7M54 32h7M11 11l5 5M48 48l5 5M53 11l-5 5M16 48l-5 5" />
+            </g>
+            <circle cx="32" cy="32" r="14" fill="#F6CD3C" />
+          </svg>
           Assistant de la librairie
           <span class="count" id="count" aria-live="polite"></span>
         </div>
         <div class="hist-tools">
-          <input id="search" type="search" placeholder="Rechercher dans les questions et réponses" aria-label="Rechercher">
+          <input id="search" type="search" placeholder="Rechercher dans les questions et réponses"
+            aria-label="Rechercher">
           <div class="d-flex flex-wrap gap-2" id="chips">
             <button class="chip on" data-f="all">Tout</button>
             <button class="chip" data-f="today">Aujourd'hui</button>
@@ -97,94 +282,8 @@
   <footer class="footer">&copy; Librairie Intelligente. Tous droits réservés.</footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script>
-    const API = '../php/historique.php';
-    let items = [], filter = 'all', term = '';
-    const $ = s => document.querySelector(s);
-    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-
-    // Texte -> HTML : échappe, surligne la recherche, transforme les liens en « Voir le livre » (comme dans le chat)
-    function fmt(text) {
-      return String(text).split(/(https?:\/\/[^\s)]+)/g).map(part => {
-        if (/^https?:\/\//.test(part)) return '<a href="' + esc(part) + '" target="_blank" rel="noopener">Voir le livre</a>';
-        let h = esc(part);
-        if (term) h = h.replace(new RegExp('(' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '<mark>$1</mark>');
-        return h;
-      }).join('');
-    }
-    function dayLabel(d) {
-      const a = new Date(); a.setHours(0, 0, 0, 0);
-      const b = new Date(d); b.setHours(0, 0, 0, 0);
-      const diff = Math.round((a - b) / 864e5);
-      if (diff === 0) return "Aujourd'hui";
-      if (diff === 1) return 'Hier';
-      return b.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    }
-    async function call(action, body) {
-      const r = await fetch(API + '?action=' + action, body
-        ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }
-    async function load() {
-      try {
-        const d = await call('list');
-        items = d.items || [];
-        $('#notice').textContent = d.admin
-          ? 'Vue administrateur : toutes les conversations des visiteurs.'
-          : 'Vous voyez uniquement vos propres conversations.';
-        render();
-      } catch (e) {
-        $('#list').innerHTML = '<div class="empty">Impossible de charger l\'historique. Vérifiez que le serveur PHP est démarré.</div>';
-      }
-    }
-    function render() {
-      const t0 = new Date(); t0.setHours(0, 0, 0, 0);
-      const q = term.toLowerCase();
-      const shown = items.filter(i => {
-        const d = new Date(i.date);
-        if (filter === 'today' && d < t0) return false;
-        if (filter === 'week' && d < t0.getTime() - 6 * 864e5) return false;
-        return !q || (i.question + ' ' + i.reponse).toLowerCase().includes(q);
-      });
-      $('#count').textContent = shown.length + (shown.length > 1 ? ' échanges' : ' échange');
-      if (!shown.length) {
-        $('#list').innerHTML = '<div class="empty">' + (items.length
-          ? 'Aucun échange ne correspond à votre recherche.'
-          : 'Aucune conversation pour le moment. <a href="../index.html">Posez une question au chatbot</a> pour la voir apparaître ici.') + '</div>';
-        return;
-      }
-      let html = '', last = '';
-      shown.forEach(i => {
-        const lab = dayLabel(i.date);
-        if (lab !== last) { html += '<div class="day">' + esc(lab) + '</div>'; last = lab; }
-        const h = new Date(i.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-        html += '<article class="entry">' +
-          '<div class="bubble me">' + fmt(i.question) + '</div>' +
-          '<div class="bubble bot">' + fmt(i.reponse) + '</div>' +
-          '<div class="meta"><span>' + h + '</span><button class="del" data-id="' + i.id + '">Supprimer</button></div>' +
-          '</article>';
-      });
-      $('#list').innerHTML = html;
-    }
-
-    $('#search').addEventListener('input', e => { term = e.target.value.trim(); render(); });
-    $('#chips').addEventListener('click', e => {
-      const b = e.target.closest('.chip'); if (!b) return;
-      filter = b.dataset.f;
-      document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b));
-      render();
-    });
-    $('#list').addEventListener('click', async e => {
-      const b = e.target.closest('.del'); if (!b) return;
-      try { await call('delete', { id: Number(b.dataset.id) }); await load(); } catch (err) { alert('Suppression impossible.'); }
-    });
-    $('#clear').addEventListener('click', async () => {
-      if (!items.length || !confirm("Effacer tout l'historique affiché ?")) return;
-      try { await call('clear', {}); await load(); } catch (err) { alert('Suppression impossible.'); }
-    });
-    load();
-  </script>
+  <script src="../js/apiConfig.js"></script>
+  <script src="../js/historique.js"></script>
 </body>
 
 </html>

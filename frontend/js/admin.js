@@ -1,6 +1,7 @@
-const API = '../php/admin.php';
-const MATS = { math: 'Mathématiques', ar: 'Arabe', fr: 'Français', svt: 'Sciences (SVT)', ei: 'Éducation islamique',
-               cahiers: 'Cahiers', stylos: 'Stylos', crayons: 'Crayons', fournitures: 'Fournitures' };
+const MATS = {
+  math: 'Mathématiques', ar: 'Arabe', fr: 'Français', svt: 'Sciences (SVT)', ei: 'Éducation islamique',
+  cahiers: 'Cahiers', stylos: 'Stylos', crayons: 'Crayons', fournitures: 'Fournitures'
+};
 const LIVRES = ['math', 'ar', 'fr', 'svt', 'ei'];                 // matières des livres
 const PAPS = ['cahiers', 'stylos', 'crayons', 'fournitures'];     // catégories de papeterie
 
@@ -28,7 +29,7 @@ function select(label, map) {
 
 // ---------- Appel au serveur ----------
 async function call(action, data) {
-  const r = await fetch(API + '?action=' + action, {
+  const r = await fetch(APIS.API_ADMIN + '?action=' + action, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data || {})
   });
   const j = await r.json().catch(() => ({ error: 'Réponse invalide du serveur (PHP est-il lancé ?).' }));
@@ -170,7 +171,7 @@ $('loginForm').onsubmit = async e => {
 };
 
 // Déconnexion
-$('logout').onclick = async () => { await call('logout').catch(() => {}); showLogin(); };
+$('logout').onclick = async () => { await call('logout').catch(() => { }); showLogin(); };
 
 // Au chargement : déjà connecté ?
 call('check').then(r => r.ok ? showApp() : showLogin()).catch(() => { showLogin(); $('loginErr').textContent = 'Serveur injoignable (PHP est-il lancé ?).'; });

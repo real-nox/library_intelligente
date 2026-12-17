@@ -26,8 +26,8 @@ function el(tag, cls, text) {
 
 async function loadBooks() {
   try {
-    if (CONFIG.API_BOOKS) {
-      const r = await fetch(CONFIG.API_BOOKS + (PAGE.type ? '?type=' + PAGE.type : '?niveau=' + PAGE.niveau));
+    if (APIS.API_BOOKS) {
+      const r = await fetch(APIS.API_BOOKS + (PAGE.type ? '?type=' + PAGE.type : '?niveau=' + PAGE.niveau));
       books = await r.json();
     } else {
       books = sampleForPage();

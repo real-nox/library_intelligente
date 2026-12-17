@@ -1,14 +1,7 @@
-
-const CONFIG = {
-  API_BOOKS: '../php/books.php',
-  API_CHAT: '../php/chat.php',
-  API_SEARCH: '../php/search.php'   // recherche intelligente (null = désactivée)
-};
-
 async function smartSearch(query, filters = {}) {
-  if (!CONFIG.API_SEARCH) return [];
+  if (!APIS.API_SEARCH) return [];
   try {
-    const r = await fetch(CONFIG.API_SEARCH, {
+    const r = await fetch(APIS.API_SEARCH, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ query, ...filters })
@@ -21,7 +14,6 @@ async function smartSearch(query, filters = {}) {
   }
 }
 
-/* ---------- 2. Chatbot ---------- */
 const SUN_SVG = '<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#F6CD3C" stroke-width="4" stroke-linecap="round"><path d="M32 3v7M32 54v7M3 32h7M54 32h7M11 11l5 5M48 48l5 5M53 11l-5 5M16 48l-5 5"/></g><circle cx="32" cy="32" r="14" fill="#F6CD3C"/></svg>';
 
 function buildChatbot() {
@@ -46,7 +38,6 @@ function buildChatbot() {
   const say = (text, who) => {
     const m = document.createElement('div');
     m.className = 'msg ' + who;
-    // split on URLs, keep them as separate parts
     text.split(/(https?:\/\/[^\s)]+)/g).forEach(part => {
       if (/^https?:\/\//.test(part)) {
         const a = document.createElement('a');
@@ -85,13 +76,10 @@ function buildChatbot() {
   };
 }
 
-// Réponse du chatbot : serveur PHP si disponible, sinon réponse locale d'exemple
 async function botReply(text) {
-  console.log(CONFIG.API_CHAT);
-
-  if (CONFIG.API_CHAT) {
+  if (APIS.API_CHAT) {
     try {
-      const r = await fetch(CONFIG.API_CHAT, {
+      const r = await fetch(APIS.API_CHAT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: text })

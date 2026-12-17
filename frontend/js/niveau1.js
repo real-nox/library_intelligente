@@ -25,10 +25,10 @@ function el(tag, cls, text) {
 
 async function loadBooks() {
   try {
-    if (CONFIG.API_BOOKS) {
-      console.log(CONFIG.API_BOOKS);
+    if (APIS.API_BOOKS) {
+      console.log(APIS.API_BOOKS);
       
-      const r = await fetch(CONFIG.API_BOOKS + '?type=livres');
+      const r = await fetch(APIS.API_BOOKS + '?type=livres');
       console.log(r);
       
       books = await r.json();
