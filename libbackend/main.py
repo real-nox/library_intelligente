@@ -15,6 +15,7 @@ CORSMiddleware,
 )
 
 app.include_router(books.router)
+app.include_router(chat.router)
 
 @app.get("/")
 async def root():

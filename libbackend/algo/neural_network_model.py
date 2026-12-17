@@ -1,4 +1,6 @@
+"""Réseau de neurones : 1 couche cachée (6 neurones tanh), sortie linéaire."""
 import warnings
+
 import numpy as np
 from sklearn.compose import TransformedTargetRegressor
 from sklearn.exceptions import ConvergenceWarning
@@ -8,33 +10,32 @@ from sklearn.preprocessing import StandardScaler
 
 
 class MLPModel:
-    """MLP matching the PHP: 1 hidden layer (6 tanh units), linear output,
-    SGD one sample at a time, 100 epochs, X and price standardized."""
-
     def __init__(self, hidden: int = 6, epochs: int = 100, lr: float = 0.05, seed: int = 42):
         net = MLPRegressor(
             hidden_layer_sizes=(hidden,),
-            activation="tanh", # hidden layer
-            batch_size=1, # update after every sample
+            activation="tanh",
+            solver="sgd",
+            batch_size=1,
             learning_rate="constant",
             learning_rate_init=lr,
-            alpha=0.0,
-            max_iter=epochs, # epoques
-            n_iter_no_change=epochs, # don't stop early
+            momentum=0.0,               
+            alpha=0.0,        
+            max_iter=epochs,
+            n_iter_no_change=epochs, 
+            tol=0.0,
             shuffle=True,
             random_state=seed,
         )
+
         self.model = TransformedTargetRegressor(
             regressor=make_pipeline(StandardScaler(), net),
             transformer=StandardScaler(),
         )
 
     def train(self, X, y):
-        X = np.asarray(X, dtype=float)
-        y = np.asarray(y, dtype=float).reshape(-1, 1)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", ConvergenceWarning)
-            self.model.fit(X, y)
+            self.model.fit(np.asarray(X, dtype=float), np.asarray(y, dtype=float))
         return self
 
     def predict(self, x) -> float:
