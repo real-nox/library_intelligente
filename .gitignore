@@ -1,5 +1,6 @@
-*.env
-src/php/secrets.php
-*/__pycache__
-*/uv.lock
-*/pyproject.toml
+.venv/
+.env*
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/   
