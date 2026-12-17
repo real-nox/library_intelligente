@@ -7,9 +7,10 @@
     <title>Librairie Intelligente | Accueil</title>
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700;800&display=swap" rel="stylesheet">
     <link rel="shortcut icon" href="../images/logo.png" type="image/x-icon">
+    <!-- Bootstrap d'abord, puis style.css : le style du site garde la priorité -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/site.css">
+    <link rel="stylesheet" href="../css/site.css"> <!-- navigation commune + réglages Bootstrap -->
     <style>
         /* ===== Styles propres à l'accueil (la navigation est dans site.css) ===== */
         main {
@@ -166,6 +167,7 @@
 
 <body>
 
+    <!-- ===== BARRE DE NAVIGATION ===== -->
     <header class="site-nav">
         <nav class="navbar navbar-expand-md wrap py-2" aria-label="Navigation principale">
             <a class="navbar-brand" href="index.html" aria-label="Accueil"><img src="../images/logo.png"
@@ -176,15 +178,17 @@
             </button>
             <div class="collapse navbar-collapse justify-content-md-end" id="menu">
                 <ul class="navbar-nav gap-2 pt-3 pt-md-0">
-                    <li class="nav-item"><a class="nav-link" href="niveau1.html">Livres</a></li>
                     <li class="nav-item"><a class="nav-link" href="cahiers.html">Papeterie</a></li>
+                    <li class="nav-item"><a class="nav-link" href="niveau1.html">Livres</a></li>
                     <li class="nav-item"><a class="nav-link" href="#imprimer">Imprimer</a></li>
                     <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+                    <li class="nav-item"><a class="nav-link" href="historique.html">Historique</a></li>
                 </ul>
             </div>
         </nav>
     </header>
 
+    <!-- ===== HERO : nom de la librairie + slogan ===== -->
     <section class="hero hero--shop">
         <h1>Librairie Intelligente</h1>
         <div class="ar" lang="ar" dir="rtl">المكتبة الذكية</div>
@@ -192,6 +196,8 @@
     </section>
 
     <main>
+        <!-- ===== SECTION 1 : Livres (image à gauche) ===== -->
+        <!-- id="niveaux" conservé : d'autres pages pointent vers index.html#niveaux -->
         <section class="feature" id="niveaux">
             <div class="wrap">
                 <div class="row align-items-center g-5">
@@ -218,6 +224,7 @@
             </div>
         </section>
 
+        <!-- ===== SECTION 2 : Papeterie et cahiers (image à droite) ===== -->
         <section class="feature feature--alt" id="papeterie">
             <div class="wrap">
                 <div class="row align-items-center g-5">
@@ -244,11 +251,27 @@
             </div>
         </section>
 
+        <!-- ===== SECTION 3 : Impression (image à gauche) ===== -->
         <section class="feature" id="imprimer">
             <div class="wrap">
                 <div class="row align-items-center g-5">
                     <div class="col-md-6">
                         <div class="frame" style="--accent: var(--blue)">
+                            <!-- Illustration de secours. Pour une vraie photo : ajoutez images/imprimer.jpg -->
+                            <svg class="ill" viewBox="0 0 400 300" aria-hidden="true">
+                                <rect x="140" y="34" width="120" height="90" rx="6" fill="#fff" />
+                                <rect x="156" y="52" width="88" height="8" rx="4" fill="#D3E3EA" />
+                                <rect x="156" y="70" width="64" height="8" rx="4" fill="#D3E3EA" />
+                                <rect x="70" y="110" width="260" height="104" rx="18" fill="#232B3D" />
+                                <rect x="92" y="130" width="216" height="14" rx="7" fill="#0F1420" />
+                                <circle cx="296" cy="176" r="8" fill="#F6CD3C" />
+                                <rect x="110" y="190" width="180" height="82" rx="6" fill="#fff" />
+                                <rect x="128" y="208" width="30" height="10" rx="5" fill="#4DC3D6" />
+                                <rect x="164" y="208" width="30" height="10" rx="5" fill="#2F7FCF" />
+                                <rect x="200" y="208" width="30" height="10" rx="5" fill="#F6CD3C" />
+                                <rect x="128" y="228" width="144" height="8" rx="4" fill="#D3E3EA" />
+                                <rect x="128" y="244" width="100" height="8" rx="4" fill="#D3E3EA" />
+                            </svg>
                             <img class="photo" src="../images/imprimer.jpg" alt="Impression et photocopie"
                                 loading="lazy" onerror="this.remove()">
                             <span class="ico" aria-hidden="true">
@@ -272,9 +295,11 @@
             </div>
         </section>
 
+        <!-- ===== CONTACT ===== -->
         <section class="contact" id="contact">
             <div class="wrap text-center">
                 <h2>Contactez-nous</h2>
+                <!-- TODO : remplacer le numéro (format international, sans + ni espaces) et l'e-mail -->
                 <div class="actions">
                     <a class="cta cta--wa" href="https://wa.me/212600000000" target="_blank" rel="noopener">Appelez-nous
                         sur WhatsApp</a>
@@ -284,17 +309,21 @@
         </section>
     </main>
 
+    <!-- ===== PIED DE PAGE ===== -->
     <footer class="footer">&copy; Librairie Intelligente. Tous droits réservés.</footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Le chatbot (icône soleil + fenêtre) est créé par main.js, inchangé -->
     <script src="../js/main.js"></script>
     <script>
+        // Ferme le menu mobile après un clic sur un lien
         document.querySelectorAll('#menu .nav-link').forEach(function (a) {
             a.addEventListener('click', function () {
                 var m = document.getElementById('menu');
                 if (m.classList.contains('show')) bootstrap.Collapse.getOrCreateInstance(m).hide();
             });
         });
+        // Le bouton "Demander un prix" ouvre le chatbot (le bouton soleil créé par main.js)
         document.getElementById('askBot').addEventListener('click', function () {
             var sun = document.querySelector('.sun-btn');
             var chat = document.querySelector('.chat');
