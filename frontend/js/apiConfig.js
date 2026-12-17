@@ -1,9 +1,9 @@
 const api = "http://localhost:8000"
 
 const APIS = {
-    API_ADMIN: api + "/admin",
-    API_BOOKS: '/books',
-    API_CHAT: '/chat',
-    API_SEARCH: '/search',
-    API_HISTORY: '/history'
+    API_ADMIN:"http://localhost:8000/admin",
+    API_BOOKS: "http://localhost:8000/books",
+    API_CHAT: "http://localhost:8000/chat",
+    API_SEARCH: "http://localhost:8000/search",
+    API_HISTORY: "http://localhost:8000/history"
 }

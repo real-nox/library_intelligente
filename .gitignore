@@ -1,2 +1,5 @@
 *.env
 src/php/secrets.php
+*/__pycache__
+*/uv.lock
+*/pyproject.toml
