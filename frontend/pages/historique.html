@@ -50,7 +50,7 @@
   <!-- ===== BARRE DE NAVIGATION (identique aux autres pages) ===== -->
   <header class="site-nav">
     <nav class="navbar navbar-expand-md wrap py-2" aria-label="Navigation principale">
-      <a class="navbar-brand" href="index.html" aria-label="Accueil"><img src="../images/logo.png"
+      <a class="navbar-brand" href="../index.html" aria-label="Accueil"><img src="../images/logo.png"
           alt="Librairie Intelligente"></a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu"
         aria-expanded="false" aria-label="Ouvrir le menu">
@@ -60,8 +60,8 @@
         <ul class="navbar-nav gap-2 pt-3 pt-md-0">
           <li class="nav-item"><a class="nav-link" href="cahiers.html">Papeterie</a></li>
           <li class="nav-item"><a class="nav-link" href="niveau1.html">Livres</a></li>
-          <li class="nav-item"><a class="nav-link" href="index.html#imprimer">Imprimer</a></li>
-          <li class="nav-item"><a class="nav-link" href="index.html#contact">Contact</a></li>
+          <li class="nav-item"><a class="nav-link" href="../index.html#imprimer">Imprimer</a></li>
+          <li class="nav-item"><a class="nav-link" href="../index.html#contact">Contact</a></li>
           <li class="nav-item"><a class="nav-link active" aria-current="page" href="historique.html">Historique</a></li>
         </ul>
       </div>
@@ -151,7 +151,7 @@
       if (!shown.length) {
         $('#list').innerHTML = '<div class="empty">' + (items.length
           ? 'Aucun échange ne correspond à votre recherche.'
-          : 'Aucune conversation pour le moment. <a href="index.html">Posez une question au chatbot</a> pour la voir apparaître ici.') + '</div>';
+          : 'Aucune conversation pour le moment. <a href="../index.html">Posez une question au chatbot</a> pour la voir apparaître ici.') + '</div>';
         return;
       }
       let html = '', last = '';

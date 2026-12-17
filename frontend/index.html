@@ -6,11 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Librairie Intelligente | Accueil</title>
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700;800&display=swap" rel="stylesheet">
-    <link rel="shortcut icon" href="../images/logo.png" type="image/x-icon">
+    <link rel="shortcut icon" href="./images/logo.png" type="image/x-icon">
     <!-- Bootstrap d'abord, puis style.css : le style du site garde la priorité -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/site.css"> <!-- navigation commune + réglages Bootstrap -->
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/site.css"> <!-- navigation commune + réglages Bootstrap -->
     <style>
         /* ===== Styles propres à l'accueil (la navigation est dans site.css) ===== */
         main {
@@ -170,7 +170,7 @@
     <!-- ===== BARRE DE NAVIGATION ===== -->
     <header class="site-nav">
         <nav class="navbar navbar-expand-md wrap py-2" aria-label="Navigation principale">
-            <a class="navbar-brand" href="index.html" aria-label="Accueil"><img src="../images/logo.png"
+            <a class="navbar-brand" href="index.html" aria-label="Accueil"><img src="./images/logo.png"
                     alt="Librairie Intelligente"></a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
                 aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu">
@@ -178,11 +178,11 @@
             </button>
             <div class="collapse navbar-collapse justify-content-md-end" id="menu">
                 <ul class="navbar-nav gap-2 pt-3 pt-md-0">
-                    <li class="nav-item"><a class="nav-link" href="cahiers.html">Papeterie</a></li>
-                    <li class="nav-item"><a class="nav-link" href="niveau1.html">Livres</a></li>
+                    <li class="nav-item"><a class="nav-link" href="./pages/cahiers.html">Papeterie</a></li>
+                    <li class="nav-item"><a class="nav-link" href="./pages/niveau1.html">Livres</a></li>
                     <li class="nav-item"><a class="nav-link" href="#imprimer">Imprimer</a></li>
                     <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
-                    <li class="nav-item"><a class="nav-link" href="historique.html">Historique</a></li>
+                    <li class="nav-item"><a class="nav-link" href="./pages/historique.html">Historique</a></li>
                 </ul>
             </div>
         </nav>
@@ -203,7 +203,7 @@
                 <div class="row align-items-center g-5">
                     <div class="col-md-6">
                         <div class="frame" style="--accent: var(--turq)">
-                            <img class="photo" src="../images/livres.webp" alt="Pile de livres scolaires" loading="lazy"
+                            <img class="photo" src="./images/livres.webp" alt="Pile de livres scolaires" loading="lazy"
                                 onerror="this.remove()">
                             <span class="ico" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -218,7 +218,7 @@
                         <h2>Les livres scolaires</h2>
                         <p>Mathématiques, arabe, français, sciences et éducation islamique : retrouvez les manuels de
                             chaque matière, avec leur prix et leur disponibilité.</p>
-                        <a class="cta" href="niveau1.html">Voir les livres</a>
+                        <a class="cta" href="./pages/niveau1.html">Voir les livres</a>
                     </div>
                 </div>
             </div>
@@ -230,7 +230,7 @@
                 <div class="row align-items-center g-5">
                     <div class="col-md-6 order-md-2">
                         <div class="frame frame--right" style="--accent: var(--sun)">
-                            <img class="photo" src="../images/papieterie.jpeg"
+                            <img class="photo" src="./images/papieterie.jpeg"
                                 alt="Crayons, règle et cahiers de papeterie" loading="lazy" onerror="this.remove()">
                             <span class="ico" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -245,7 +245,7 @@
                         <h2>Papeterie et cahiers</h2>
                         <p>Cahiers, stylos, crayons et fournitures : tout le matériel pour la rentrée et pour l’année
                             entière, à retrouver en un seul endroit.</p>
-                        <a class="cta" href="cahiers.html">Voir la papeterie</a>
+                        <a class="cta" href="./pages/cahiers.html">Voir la papeterie</a>
                     </div>
                 </div>
             </div>
@@ -272,7 +272,7 @@
                                 <rect x="128" y="228" width="144" height="8" rx="4" fill="#D3E3EA" />
                                 <rect x="128" y="244" width="100" height="8" rx="4" fill="#D3E3EA" />
                             </svg>
-                            <img class="photo" src="../images/imprimer.jpg" alt="Impression et photocopie"
+                            <img class="photo" src="./images/imprimer.jpg" alt="Impression et photocopie"
                                 loading="lazy" onerror="this.remove()">
                             <span class="ico" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -314,7 +314,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- Le chatbot (icône soleil + fenêtre) est créé par main.js, inchangé -->
-    <script src="../js/main.js"></script>
+    <script src="./js/main.js"></script>
     <script>
         // Ferme le menu mobile après un clic sur un lien
         document.querySelectorAll('#menu .nav-link').forEach(function (a) {
