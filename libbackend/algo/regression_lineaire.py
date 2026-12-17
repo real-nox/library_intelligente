@@ -1,18 +1,15 @@
-from sklearn.linear_model import LinearRegression as lr
+import numpy as np
+from sklearn.linear_model import Ridge
 
 class LR_Model:
-    def __init__(self):
-        self.model = lr()
     
-    def linear_train(self, X, y):
-        self.model.fit(X, y)
+    def __init__(self, alpha: float = 0.1):
+        self.model = Ridge(alpha=alpha, fit_intercept=True)
 
-        a = self.model.coef_[0]
-        b = self.model.intercept_
+    def train(self, X, y):
+        self.model.fit(np.asarray(X, dtype=float), np.asarray(y, dtype=float))
+        return self
 
-        print(f"Formule calculée : y = {a:.2f}x + {b:.2f}")
-        print(f"R² = {self.model.score(X, y):.3f}")  
-
-    def linear_predict(self, x):
-        pred = self.model.predict([[x]])[0]
-        return pred
+    def predict(self, x) -> float:
+        pred = self.model.predict(np.asarray(x, dtype=float).reshape(1, -1))[0]
+        return max(0.0, float(pred))
