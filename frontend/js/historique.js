@@ -20,6 +20,17 @@ function dayLabel(d) {
     return b.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
 
+async function callDelete(id) {
+    const r = await fetch(APIS.API_HISTORY + '?action=delete/' + id,
+        {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include'
+        });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+}
+
 async function call(action, body) {
     const r = await fetch(APIS.API_HISTORY + '?action=' + action, body
         ? {
@@ -85,7 +96,7 @@ $('#chips').addEventListener('click', e => {
 });
 $('#list').addEventListener('click', async e => {
     const b = e.target.closest('.del'); if (!b) return;
-    try { await call('delete', { id: Number(b.dataset.id) }); await load(); } catch (err) { alert('Suppression impossible.'); }
+    try { await callDelete(Number(b.dataset.id)); await load(); } catch (err) { alert('Suppression impossible.'); }
 });
 $('#clear').addEventListener('click', async () => {
     if (!items.length || !confirm("Effacer tout l'historique affiché ?")) return;
