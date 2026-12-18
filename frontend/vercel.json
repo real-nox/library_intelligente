@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/history/:id", "destination": "https://library-intelligente.fastapicloud.dev/history/:id" },
+    { "source": "/api/history/:id", "destination": "https://library-intelligente.fastapicloud.dev/api/history/:id" },
     { "source": "/api/books",    "destination": "https://library-intelligente.fastapicloud.dev/api/books" },
     { "source": "/api/chat",    "destination": "https://library-intelligente.fastapicloud.dev/api/chat" },
     { "source": "/api/search",  "destination": "https://library-intelligente.fastapicloud.dev/api/search" },
