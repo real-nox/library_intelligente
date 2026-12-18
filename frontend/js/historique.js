@@ -23,7 +23,7 @@ function dayLabel(d) {
 async function call(action, body) {
     const r = await fetch(APIS.API_HISTORY + '?action=' + action, body
         ? {
-            method: 'POST', 
+            method: action == 'delete' ? 'DELETE' : 'POST', 
             headers: { 'Content-Type': 'application/json' }, 
             body: JSON.stringify(body), 
             credentials: 'include'
