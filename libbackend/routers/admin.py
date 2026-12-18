@@ -12,7 +12,7 @@ from starlette.concurrency import run_in_threadpool
 from utils.data import get_rates, save_rates, validate_rates
 from data.db import supabase
 
-router = APIRouter(prefix="/admin")
+router = APIRouter(prefix="/api/admin")
 
 COOKIE = "admin_sid"
 TOKEN_RE = re.compile(r"^[0-9a-f]{64}$")
