@@ -1,12 +1,8 @@
 {
   "rewrites": [
-    {
-      "source": "/api/:route(books|chat|search|history)",
-      "destination": "https://library-intelligente.fastapicloud.dev/:route"
-    },
-    {
-      "source": "/api/admin/:path*",
-      "destination": "https://library-intelligente.fastapicloud.dev/admin/:path*"
-    }
+    { "source": "/api/books",    "destination": "https://library-intelligente.fastapicloud.dev/api/books" },
+    { "source": "/api/chat",    "destination": "https://library-intelligente.fastapicloud.dev/api/chat" },
+    { "source": "/api/search",  "destination": "https://library-intelligente.fastapicloud.dev/api/search" },
+    { "source": "/api/history", "destination": "https://library-intelligente.fastapicloud.dev/api/history" }
   ]
 }
