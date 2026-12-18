@@ -3,9 +3,9 @@ import re
 from collections import Counter
 
 from .text_utils import keywords, normalize    
-from algo.regression_lineaire import LR_Model
-from algo.random_forest_model import ForestModel
-from algo.neural_network_model import MLPModel
+from models.regression_lineaire import LR_Model
+from models.random_forest_model import ForestModel
+from models.neural_network_model import MLPModel
 
 def build_vocab(catalog: list[dict], size: int = 15) -> list[str]:
     count = Counter()
@@ -13,7 +13,7 @@ def build_vocab(catalog: list[dict], size: int = 15) -> list[str]:
         for w in keywords([p["titre"]]):
             if not re.search(r"\d", w):
                 count[w] += 1
-    # a word seen once teaches nothing; stable sort keeps first-seen order on ties, like PHP 8's arsort
+
     common = [(w, c) for w, c in count.items() if c >= 2]
     common.sort(key=lambda t: t[1], reverse=True)
     return [w for w, _ in common[:size]]

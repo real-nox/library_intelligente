@@ -1,4 +1,3 @@
-# data.py : données partagées + tarifs d'impression
 import json
 import math
 import os
