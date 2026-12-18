@@ -7,15 +7,16 @@ router = APIRouter(prefix="/api/history")
 
 @router.get("")
 def getAllHistory(
-    action: Annotated[str | None, Query()],
-    request: Request,
+    action: Annotated[str | None, Query()] = None,
+    request: Request = None,
 ):
     sid = request.cookies.get("sid") or ""
-    isAdmin = (request.cookies.get("isAdmin") or "").lower() in ("1", "true", "yes")
+    isAdmin = False
 
     if not sid and not isAdmin:
         raise HTTPException(status_code=401, detail="Missing session")
 
-    if action == 'list':
+    if action == "list":
         return getHistorique(sid=sid, isAdmin=isAdmin)
-    return {'hi': "hello"}
+
+    raise HTTPException(status_code=400, detail=f"Unknown action: {action}")

@@ -9,10 +9,11 @@ def saveBotHistorique(sid: str, question: str, reponse: str):
     return True
 
 def getHistorique(sid: str, isAdmin: bool):
-    res = supabase.table("historique_chat").select()
+    query = supabase.table("historique_chat").select("*")
 
     if not isAdmin:
-           res.eq("session_id", sid)
-           
-    res.execute()
-    return res
+        query = query.eq("session_id", sid)
+
+    res = query.execute()
+
+    return res.data
