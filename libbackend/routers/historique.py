@@ -1,6 +1,6 @@
 from typing import Annotated
 from fastapi import APIRouter, HTTPException, Request, Query
-from data.historiquedb import getHistorique
+from data.historiquedb import getHistorique, deleteAllHistorique, deleteHistorique
 
 router = APIRouter(prefix="/api/history")
 
@@ -8,7 +8,7 @@ router = APIRouter(prefix="/api/history")
 @router.get("")
 def getAllHistory(
     action: Annotated[str | None, Query()] = None,
-    request: Request = None,
+    request: Request,
 ):
     sid = request.cookies.get("sid") or ""
     isAdmin = False
@@ -18,5 +18,15 @@ def getAllHistory(
 
     if action == "list":
         return getHistorique(sid=sid, isAdmin=isAdmin)
+
+    if action == "clear":
+        return deleteAllHistorique(sid)
+
+    if action == "delete":
+        body = request.json()
+        message_id = body.get("id") # type: ignore
+        if not message_id:
+            raise HTTPException(status_code=400, detail="Missing id in body")
+        return deleteHistorique(sid=sid, id=message_id)
 
     raise HTTPException(status_code=400, detail=f"Unknown action: {action}")

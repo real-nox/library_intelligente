@@ -17,3 +17,26 @@ def getHistorique(sid: str, isAdmin: bool):
     res = query.execute()
 
     return {"admin": isAdmin, 'items': res.data}
+
+def deleteHistorique(sid: str, id):
+    res = (
+        supabase
+        .table("historique_chat")
+        .delete()
+        .eq("session_id", sid)
+        .eq("id", id)
+        .execute()
+    )
+
+    return {"deleted": len(res.data or [])}
+
+def deleteAllHistorique(sid: str):
+    res = (
+        supabase
+        .table("historique_chat")
+        .delete()
+        .eq("session_id", sid)
+        .execute()
+    )
+    
+    return {"deleted": len(res.data or [])}
