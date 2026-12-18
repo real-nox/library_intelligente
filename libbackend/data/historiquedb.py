@@ -16,4 +16,4 @@ def getHistorique(sid: str, isAdmin: bool):
 
     res = query.execute()
 
-    return res.data
+    return {"admin": isAdmin, 'items': res.data}
