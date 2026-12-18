@@ -7,7 +7,7 @@ router = APIRouter(prefix="/api/history")
 
 @router.get("")
 def getAllHistory(
-    action: Annotated[str | None, Query(alias="type")],
+    action: Annotated[str | None, Query()],
     request: Request,
 ):
     sid = request.cookies.get("sid") or ""
