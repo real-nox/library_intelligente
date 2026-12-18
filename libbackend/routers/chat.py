@@ -1,11 +1,11 @@
 from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel
 from data.historiquedb import saveBotHistorique
+from data.sessions import save_session
 
 from models.chatbot import handle
 from uuid import uuid4
 import re
-from uuid import uuid4
 
 COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 SID_RE = re.compile(r"^[0-9a-f]{32}$")
@@ -24,6 +24,7 @@ def chat(body: ChatIn, request: Request, response: Response):
     sid = request.cookies.get("sid", "")
     if not SID_RE.match(sid):
         sid = uuid4().hex
+        save_session(sid)
     response.set_cookie("sid", sid, httponly=True, max_age=COOKIE_MAX_AGE, samesite="lax")
 
     if not msg:
