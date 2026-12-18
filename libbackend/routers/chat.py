@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel
+from data.historiquedb import saveBotHistorique
 
 from models.chatbot import handle
 from uuid import uuid4
@@ -23,6 +24,6 @@ def chat(body: ChatIn, request: Request, response: Response):
 
     s = SESSIONS.setdefault(sid, {"history": [], "last_ids": []})
     reply = handle(msg, s)
-    s["history"] = (s["history"] + [{"role": "user", "content": msg},
-                                    {"role": "assistant", "content": reply}])[-HISTORY_SIZE:]
+    s["history"] = (s["history"] + [{"role": "user", "content": msg}, {"role": "assistant", "content": reply}])[-HISTORY_SIZE:]
+    saveBotHistorique(sid=sid, question=msg, reponse=reply)
     return {"reply": reply}
