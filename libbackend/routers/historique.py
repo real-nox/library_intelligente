@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from data.historiquedb import deleteAllHistorique, deleteHistorique, getHistorique
 
 SID_RE = re.compile(r"^[0-9a-f]{32}$")
-router = APIRouter(prefix="/history")
+router = APIRouter(prefix="/api/history")
 
 
 def get_sid(request: Request) -> str:
