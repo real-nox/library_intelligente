@@ -21,7 +21,7 @@ function dayLabel(d) {
 }
 
 async function callDelete(id) {
-    const r = await fetch(APIS.API_HISTORY + '?action=delete/' + id,
+    const r = await fetch(APIS.API_HISTORY+ '/' + id,
         {
             method: 'DELETE',
             headers: { 'Content-Type': 'application/json' },
