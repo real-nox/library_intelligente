@@ -44,22 +44,22 @@ function say(text, bad) { const s = $('status'); s.textContent = text; s.classNa
 
 function editor(it = {}) {
   const type = select('Type', { livre: 'livre', papeterie: 'papeterie' });
-  const niveau = select('Niveau', { 1: '1ere AEP', 2: '2eme AEP', 3: '3eme AEP', 4: '4eme AEP', 5: '5eme AEP', 6: '6eme AEP' });
+  const categorie = select('Categorie', { 1: '1ere AEP', 2: '2eme AEP', 3: '3eme AEP', 4: '4eme AEP', 5: '5eme AEP', 6: '6eme AEP' });
   const mat = select('Matière ou catégorie', {});
   const titre = field('Titre', it.titre), prix = field('Prix (DH)', it.prix, 'number'), qte = field('Quantité', it.quantite, 'number');
-  type.value = it.type || 'livre'; niveau.value = it.niveau || 1;
+  type.value = it.type || 'livre'; categorie.value = it.categorie || 1;
 
   const refresh = () => {
     const keys = type.value === 'livre' ? LIVRES : PAPS;
     mat.replaceChildren(...keys.map(k => { const o = el('option', '', MATS[k]); o.value = k; return o; }));
-    if (keys.includes(it.matiere)) mat.value = it.matiere;
-    niveau.disabled = type.value !== 'livre';
+    if (keys.includes(it.categorie)) mat.value = it.categorie;
+    categorie.disabled = type.value !== 'livre';
   };
   type.onchange = refresh; refresh();
 
   return {
-    els: [type, niveau, mat, titre, prix, qte],
-    get: () => ({ type: type.value, niveau: niveau.value, categorie: mat.value, titre: titre.value, prix: prix.value, quantite: qte.value }),
+    els: [type, categorie, mat, titre, prix, qte],
+    get: () => ({ type: type.value, categorie: categorie, categorie: mat, titre: titre.value, prix: prix.value, quantite: qte.value }),
     clear: () => { titre.value = prix.value = qte.value = ''; }
   };
 }
@@ -74,12 +74,13 @@ function row(it) {
 
   const draw = () => {
     tr.className = '';
-    tr.replaceChildren(td(it.id), td(it.type), td(MATS[it.matiere] || it.categorie),
+    tr.replaceChildren(td(it.id), td(it.type), td(it.categorie),
       td(it.titre), td(it.prix + ' DH'), td(it.quantite),
       td(btn('Modifier', '', edit), btn('Supprimer', 'danger', ask)));
   };
   const edit = () => {
-    const ed = editor(it); tr.className = 'editing';
+    const ed = editor(it); 
+    tr.className = 'editing';
     tr.replaceChildren(td(it.id), ...ed.els.map(e => td(e)),
       td(btn('Confirmer', 'ok', () => run('update', { id: it.id, ...ed.get() })), btn('Annuler', '', draw)));
   };
