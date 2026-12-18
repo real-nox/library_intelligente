@@ -28,7 +28,10 @@ async function loadBooks() {
     if (APIS.API_BOOKS) {
       console.log(APIS.API_BOOKS);
       
-      const r = await fetch(APIS.API_BOOKS + '?type=livres');
+      const r = await fetch(APIS.API_BOOKS + '?type=livres', {
+        method: "GET",
+        credentials: 'include'
+      });
       console.log(r);
       
       books = await r.json();

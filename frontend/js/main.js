@@ -4,7 +4,8 @@ async function smartSearch(query, filters = {}) {
     const r = await fetch(APIS.API_SEARCH, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query, ...filters })
+      body: JSON.stringify({ query, ...filters }),
+      credentials: 'include'
     });
     if (!r.ok) return [];
     const data = await r.json();
@@ -55,7 +56,7 @@ function buildChatbot() {
     return m;
   };
 
-  btn.onclick = () => {    
+  btn.onclick = () => {
     box.classList.toggle('open');
     if (!log.children.length) say("Bonjour ! Demandez-moi le prix ou la disponibilité d'un livre.", 'bot');
     input.focus();
@@ -64,7 +65,7 @@ function buildChatbot() {
   // Envoi d'un message  
   box.querySelector('form').onsubmit = async e => {
     e.preventDefault();
-    
+
     const text = input.value.trim();
     if (!text) return;
     input.value = '';
@@ -82,7 +83,8 @@ async function botReply(text) {
       const r = await fetch(APIS.API_CHAT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text })
+        body: JSON.stringify({ message: text }),
+        credentials: 'include'
       });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const data = await r.json();

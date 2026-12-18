@@ -30,7 +30,10 @@ function select(label, map) {
 // ---------- Appel au serveur ----------
 async function call(action, data) {
   const r = await fetch(APIS.API_ADMIN + '?action=' + action, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data || {})
+    method: 'POST', 
+    headers: { 'Content-Type': 'application/json' }, 
+    body: JSON.stringify(data || {}),
+    credentials: 'include'
   });
   const j = await r.json().catch(() => ({ error: 'Réponse invalide du serveur (PHP est-il lancé ?).' }));
   if (r.status === 401 && action !== 'login') showLogin();          // session expirée
