@@ -7,8 +7,8 @@ router = APIRouter(prefix="/api/history")
 
 @router.get("")
 def getAllHistory(
-    action: Annotated[str | None, Query()] = None,
     request: Request,
+    action: Annotated[str | None, Query()] = None,
 ):
     sid = request.cookies.get("sid") or ""
     isAdmin = False
