@@ -43,7 +43,7 @@ async function call(action, data) {
 function say(text, bad) { const s = $('status'); s.textContent = text; s.className = bad ? 'bad' : ''; }
 
 function editor(it = {}) {
-  const type = select('Type', { livre: 'Livre', papeterie: 'Papeterie' });
+  const type = select('Type', { livre: 'livre', papeterie: 'papeterie' });
   const niveau = select('Niveau', { 1: '1ere AEP', 2: '2eme AEP', 3: '3eme AEP', 4: '4eme AEP', 5: '5eme AEP', 6: '6eme AEP' });
   const mat = select('Matière ou catégorie', {});
   const titre = field('Titre', it.titre), prix = field('Prix (DH)', it.prix, 'number'), qte = field('Quantité', it.quantite, 'number');
@@ -59,7 +59,7 @@ function editor(it = {}) {
 
   return {
     els: [type, niveau, mat, titre, prix, qte],
-    get: () => ({ type: type.value, niveau: niveau.value, matiere: mat.value, titre: titre.value, prix: prix.value, quantite: qte.value }),
+    get: () => ({ type: type.value, niveau: niveau.value, categorie: mat.value, titre: titre.value, prix: prix.value, quantite: qte.value }),
     clear: () => { titre.value = prix.value = qte.value = ''; }
   };
 }
