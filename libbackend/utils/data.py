@@ -125,26 +125,14 @@ def get_rates() -> dict:
     return v["rates"] if v["ok"] else {}
 
 
-# def save_rates(rates: dict) -> None:
-#     """Revalide puis enregistre. Lève ValueError si invalide."""
-#     v = validate_rates(rates)
-#     if not v["ok"]:
-#         raise ValueError(" ".join(v["errors"].values()))
-#     clean = {k: v["rates"][k] for k in RATE_KEYS}            # ordre fixe
+def save_rates(rates: dict) -> None:
+    """Revalide puis enregistre. Lève ValueError si invalide."""
+    v = validate_rates(rates)
+    if not v["ok"]:
+        raise ValueError(" ".join(v["errors"].values()))
 
-#     res = supabase.table("tarifs_impression").up("cle, valeur").execute()
-#     if USE_LOCAL_DATA:
-#         path = DATA_DIR / "tarifs.json"
-#         tmp = path.with_suffix(f".tmp{os.getpid()}")
-#         try:
-#             tmp.write_text(json.dumps(clean, indent=2) + "\n", encoding="utf-8")
-#             os.replace(tmp, path)                            # écriture atomique
-#         except OSError as e:
-#             tmp.unlink(missing_ok=True)
-#             raise RuntimeError("Écriture de tarifs.json impossible (droits du dossier data ?).") from e
-#         return
-
-#     with _db() as conn:                                      # le with = transaction (commit ou rollback)
-#         for k, val in clean.items():
-#             conn.execute("INSERT INTO tarifs_impression (cle, valeur) VALUES (%s, %s) "
-#                          "ON CONFLICT (cle) DO UPDATE SET valeur = EXCLUDED.valeur", (k, val))
+    rows = [{"cle": k, "valeur": v["rates"][k]} for k in RATE_KEYS]
+    try:
+        supabase.table("tarifs_impression").upsert(rows, on_conflict="cle").execute()
+    except Exception as e:
+        raise RuntimeError(f"Écriture des tarifs impossible : {e}") from e
