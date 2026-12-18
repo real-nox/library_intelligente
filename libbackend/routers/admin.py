@@ -13,18 +13,25 @@ from utils.data import get_rates, save_rates, validate_rates
 from data.db import supabase
 
 router = APIRouter(prefix="/api/admin")
+from models.search_engine import MATIERE_AFFICHEE, matiere_code, niveau_num, type_code
 
 COOKIE = "admin_sid"
 TOKEN_RE = re.compile(r"^[0-9a-f]{64}$")
-ADMIN_TTL = 60 * 60 * 8 # 8hrs
+ADMIN_TTL = 60 * 60 * 8                              
 PROD = os.getenv("ENV", "dev") == "prod"
-MATIERES = ["math", "ar", "fr", "svt", "ei", "cahiers", "stylos", "crayons", "fournitures"]
+MATIERES = list(MATIERE_AFFICHEE)               
+NIVEAUX = (1, 2, 3, 4, 5, 6)     
+
+DEFAULT_TYPE = {"livre": "livres", "papeterie": "papeterie"}          
+DEFAULT_CATEGORIE = {**MATIERE_AFFICHEE, "ar": "Arabe", "ei": "Education Islamique"}
+DEFAULT_PREFIX = {"livre": "L", "papeterie": "P"}   
 
 
 def out(data, status: int = 200) -> JSONResponse:
     return JSONResponse(data, status_code=status)
 
 
+# ---------- Session admin ----------
 def _token(request: Request) -> str:
     t = request.cookies.get(COOKIE, "")
     return t if TOKEN_RE.match(t) else ""
@@ -40,7 +47,7 @@ def is_logged(request: Request) -> bool:
 
 
 def start_session() -> str:
-    tok = secrets.token_hex(32)
+    tok = secrets.token_hex(32)                      # nouveau jeton à chaque connexion (comme session_regenerate_id)
     supabase.table("sessions").upsert(
         {"sid": "admin-" + tok, "data": {"admin": True, "expires": time.time() + ADMIN_TTL},
          "updated_at": datetime.now(timezone.utc).isoformat()},
@@ -53,6 +60,55 @@ def end_session(request: Request) -> None:
     tok = _token(request)
     if tok:
         supabase.table("sessions").delete().eq("sid", "admin-" + tok).execute()
+
+
+def load_formats() -> tuple[dict, list[dict]]:
+    """Apprend comment la table écrit le type, la matière et le niveau (première orthographe rencontrée)."""
+    rows = supabase.table("produits").select("id, type, categorie, niveau").limit(5000).execute().data or []
+    fmt = {"type": {}, "cat": {}, "niv": {}}
+    for r in rows:
+        if type_code(r.get("type")):
+            fmt["type"].setdefault(type_code(r["type"]), r["type"])
+        if matiere_code(r.get("categorie")):
+            fmt["cat"].setdefault(matiere_code(r["categorie"]), r["categorie"])
+        if niveau_num(r.get("niveau")):
+            fmt["niv"].setdefault(niveau_num(r["niveau"]), r["niveau"])
+    return fmt, rows
+
+
+def to_db(f: dict, fmt: dict) -> dict:
+    """Champs validés (API) -> colonnes de la table (même orthographe que les lignes existantes)."""
+    niv = f["niveau"]
+    niveau = None if niv is None else fmt["niv"].get(niv) or f"{niv}{'ere' if niv == 1 else 'eme'} AEP"
+    return {"type": fmt["type"].get(f["type"]) or DEFAULT_TYPE[f["type"]],
+            "niveau": niveau,
+            "categorie": fmt["cat"].get(f["matiere"]) or DEFAULT_CATEGORIE[f["matiere"]],
+            "titre": f["titre"], "prix": f["prix"], "quantite": f["quantite"]}
+
+
+def to_api(r: dict) -> dict:
+    """Ligne de la table -> ce que admin.js attend."""
+    typ = type_code(r.get("type"))
+    code = matiere_code(r.get("categorie")) or r.get("categorie")
+    return {"id": r["id"], "type": typ, "niveau": (niveau_num(r.get("niveau")) or None) if typ == "livre" else None,
+            "categorie": code, "matiere": code, "titre": r["titre"], "prix": r["prix"], "quantite": r["quantite"]}
+
+
+def next_id(typ: str, rows: list[dict]) -> str:
+    """Prochain id libre, dans le style des id existants du même type : L101 -> L102."""
+    pat = re.compile(r"^([A-Za-z]*)(\d+)$")
+    count, top, width = Counter(), {}, {}
+    for r in rows:
+        m = pat.match(str(r["id"]))
+        if m and type_code(r.get("type")) == typ:
+            p = m.group(1)
+            count[p] += 1
+            top[p] = max(top.get(p, 0), int(m.group(2)))
+            width[p] = max(width.get(p, 0), len(m.group(2)))
+    if not count:
+        return f"{DEFAULT_PREFIX[typ]}001"
+    p = count.most_common(1)[0][0]
+    return f"{p}{top[p] + 1:0{width[p]}d}"
 
 
 def _number(v):
@@ -78,15 +134,9 @@ def clean(b: dict) -> dict | None:
         niveau = int(n) if n is not None else 0
     if (not titre or len(titre) > 200 or typ not in ("livre", "papeterie") or matiere not in MATIERES
             or prix is None or prix < 0 or qte is None or qte < 0
-            or (typ == "livre" and niveau not in (1, 2))):
+            or (typ == "livre" and niveau not in NIVEAUX)):
         return None
-    return {"type": typ, "niveau": niveau, "categorie": matiere, "titre": titre,
-            "prix": prix, "quantite": int(qte)}
-
-
-def _int(v) -> int:
-    n = _number(v)
-    return int(n) if n is not None else 0
+    return {"type": typ, "niveau": niveau, "matiere": matiere, "titre": titre, "prix": prix, "quantite": int(qte)}
 
 
 def handle(request: Request, action: str, b: dict) -> JSONResponse:
@@ -94,12 +144,13 @@ def handle(request: Request, action: str, b: dict) -> JSONResponse:
         ident, given = str(b.get("identifiant") or ""), str(b.get("mot_de_passe") or "")
         res = supabase.table("admins").select("mot_de_passe").eq("identifiant", ident).limit(1).execute()
         stored = str(res.data[0]["mot_de_passe"] or "") if res.data else ""
+        # utilisateur inconnu ou mot de passe vide : toujours refusé (comparaison à durée constante)
         if stored and given and secrets.compare_digest(given.encode(), stored.encode()):
             resp = out({"ok": True})
             resp.set_cookie(COOKIE, start_session(), httponly=True, max_age=ADMIN_TTL,
                             samesite="lax", secure=PROD)
             return resp
-        time.sleep(0.6)                              # ralentit les essais en rafale
+        time.sleep(0.6)
         return out({"error": "Identifiant ou mot de passe incorrect."}, 401)
     if action == "check":
         return out({"ok": is_logged(request)})
@@ -110,20 +161,27 @@ def handle(request: Request, action: str, b: dict) -> JSONResponse:
     products = supabase.table("produits")
     if action == "list":
         rows = products.select("id, type, niveau, categorie, titre, prix, quantite").order("id").execute().data or []
-        for r in rows:
-            r["matiere"] = r["categorie"]
-        return out(rows)
+        return out([to_api(r) for r in rows])
     if action in ("add", "update"):
         fields = clean(b)
         if fields is None:
             return out({"error": "Champs invalides : vérifiez le titre, le prix et la quantité."}, 422)
+        fmt, rows = load_formats()
+        row = to_db(fields, fmt)
         if action == "add":
-            products.insert(fields).execute()
+            row["id"] = str(b.get("id") or "").strip() or next_id(fields["type"], rows)
+            products.insert(row).execute()
         else:
-            products.update(fields).eq("id", _int(b.get("id"))).execute()
+            pid = str(b.get("id") or "").strip()
+            if not pid:
+                return out({"error": "Identifiant de l'article manquant."}, 422)
+            supabase.table("produits").update(row).eq("id", pid).execute()
         return out({"ok": True})
     if action == "delete":
-        products.delete().eq("id", _int(b.get("id"))).execute()
+        pid = str(b.get("id") or "").strip()
+        if not pid:
+            return out({"error": "Identifiant de l'article manquant."}, 422)
+        products.delete().eq("id", pid).execute()
         return out({"ok": True})
     if action == "get_rates":
         rates = get_rates()
@@ -131,7 +189,7 @@ def handle(request: Request, action: str, b: dict) -> JSONResponse:
             return out({"error": "Tarifs introuvables ou incomplets (voir la table tarifs_impression)."}, 500)
         return out({"ok": True, "rates": rates})
     if action == "save_rates":
-        v = validate_rates(b["rates"] if "rates" in b else b)
+        v = validate_rates(b["rates"] if "rates" in b else b)   # accepte {rates:{...}} ou les 5 clés directement
         if not v["ok"]:
             return out({"error": "Tarifs invalides : " + " ".join(v["errors"].values()),
                         "fields": v["errors"]}, 422)
@@ -147,6 +205,7 @@ def handle(request: Request, action: str, b: dict) -> JSONResponse:
 
 @router.post("")
 async def admin(request: Request, action: str = ""):
+    # Seules les requêtes JSON sont acceptées (protection contre les formulaires venus d'autres sites)
     if "application/json" not in request.headers.get("content-type", ""):
         return out({"error": "Requête invalide."}, 400)
     try:
