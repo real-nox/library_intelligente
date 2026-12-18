@@ -1,7 +1,19 @@
 const APIS = {
-    API_ADMIN:"https://library-intelligente.fastapicloud.dev/admin",
-    API_BOOKS: "https://library-intelligente.fastapicloud.dev/books",
-    API_CHAT: "https://library-intelligente.fastapicloud.dev/chat",
-    API_SEARCH: "https://library-intelligente.fastapicloud.dev/search",
-    API_HISTORY: "https://library-intelligente.fastapicloud.dev/history"
+    API_ADMIN: "/api/admin",
+    API_BOOKS: "/api/books",
+    API_CHAT: "/api/chat",
+    API_SEARCH: "/api/search",
+    API_HISTORY: "/api/history",
+};
+
+let testing = false
+
+if (testing) {
+    APIS = {
+        API_ADMIN: "http://localhost:8000/admin",
+        API_BOOKS: "http://localhost:8000/books",
+        API_CHAT: "http://localhost:8000/chat",
+        API_SEARCH: "http://localhost:8000/search",
+        API_HISTORY: "http://localhost:8000/history"
+    }
 }

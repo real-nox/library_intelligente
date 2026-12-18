@@ -15,7 +15,7 @@ SESSIONS: dict[str, dict] = {}
 class ChatIn(BaseModel):
     message: str = ""
 
-router = APIRouter(prefix="/chat")
+router = APIRouter(prefix="/api/chat")
 
 @router.post("")
 def chat(body: ChatIn, request: Request, response: Response):

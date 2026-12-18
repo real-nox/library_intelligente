@@ -19,7 +19,7 @@ app.add_middleware(
 app.include_router(books.router)
 app.include_router(chat.router)
 
-@app.get("/")
+@app.get("/api/")
 async def root():
     try:
         res = supabase.table("produits").select("*").execute()

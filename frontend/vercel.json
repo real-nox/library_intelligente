@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:route(chat|search|history)",
+      "destination": "https://library-intelligente.fastapicloud.dev/:route"
+    },
+    {
+      "source": "/api/admin/:path*",
+      "destination": "https://library-intelligente.fastapicloud.dev/admin/:path*"
+    }
+  ]
+}

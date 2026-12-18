@@ -2,7 +2,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 from data.db import supabase
 
-router = APIRouter(prefix="/books")
+router = APIRouter(prefix="/api/books")
 
 @router.get("")
 def getBooks(type: Annotated[str | None, Query()] = None):
