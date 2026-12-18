@@ -25,10 +25,13 @@ def history(request: Request, action: str = "list"):
         return deleteAllHistorique(sid)
     raise HTTPException(status_code=400, detail=f"Unknown action: {action}")
 
-
-class DeleteIn(BaseModel):
-    id: int
-
-@router.delete("")
-def delete_message(body: DeleteIn, request: Request):
-    return deleteHistorique(get_sid(request), body.id)
+@router.delete("/{item_id}")
+async def delete_message(request: Request, item_id: int | None = None, id: int | None = None):
+    sid = get_sid(request)
+    message_id = item_id if item_id is not None else id
+    if message_id is None:             
+        try:
+            message_id = int((await request.json())["id"])
+        except Exception:
+            raise HTTPException(status_code=400, detail="Missing or invalid id")
+    return deleteHistorique(sid, id=message_id)
