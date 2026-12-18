@@ -34,7 +34,7 @@ async function callDelete(id) {
 async function call(action, body) {
     const r = await fetch(APIS.API_HISTORY + '?action=' + action, body
         ? {
-            method: action == 'delete' ? 'DELETE' : 'POST', 
+            method: 'POST', 
             headers: { 'Content-Type': 'application/json' }, 
             body: JSON.stringify(body), 
             credentials: 'include'
