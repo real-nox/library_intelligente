@@ -24,7 +24,7 @@ def chat(body: ChatIn, request: Request, response: Response):
     sid = request.cookies.get("sid", "")
     if not SID_RE.match(sid):
         sid = uuid4().hex
-    response.set_cookie("sid", sid, httponly=True, samesite="none", max_age=COOKIE_MAX_AGE)
+    response.set_cookie("sid", sid, httponly=True, samesite="none", secure=True, max_age=COOKIE_MAX_AGE)
 
     if not msg:
         return {"reply": "Écrivez un produit, « top 5 », un budget ou « tarifs d'impression »."}
