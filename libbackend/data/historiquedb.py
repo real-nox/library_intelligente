@@ -7,3 +7,7 @@ def saveBotHistorique(sid: str, question: str, reponse: str):
                .execute()
                )
     return True
+
+def getCurrentHistorique():
+    res = supabase.table("historique_chat").select().execute()
+    return res

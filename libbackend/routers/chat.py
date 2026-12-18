@@ -4,7 +4,11 @@ from data.historiquedb import saveBotHistorique
 
 from models.chatbot import handle
 from uuid import uuid4
+import re
+from uuid import uuid4
 
+COOKIE_MAX_AGE = 60 * 60 * 24 * 7
+SID_RE = re.compile(r"^[0-9a-f]{32}$")
 HISTORY_SIZE = 6
 SESSIONS: dict[str, dict] = {} 
 
@@ -17,8 +21,11 @@ router = APIRouter(prefix="/chat")
 def chat(body: ChatIn, request: Request, response: Response):
     print("here")
     msg = body.message.strip()[:500]
-    sid = request.cookies.get("sid") or uuid4().hex
-    response.set_cookie("sid", sid, httponly=True, samesite="lax")
+    sid = request.cookies.get("sid", "")
+    if not SID_RE.match(sid):
+        sid = uuid4().hex
+    response.set_cookie("sid", sid, httponly=True, samesite="lax", max_age=COOKIE_MAX_AGE)
+
     if not msg:
         return {"reply": "Écrivez un produit, « top 5 », un budget ou « tarifs d'impression »."}
 
