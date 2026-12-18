@@ -1,14 +1,20 @@
 from fastapi import APIRouter, Request, Response
+from pydantic import BaseModel
+
 from models.chatbot import handle
 from uuid import uuid4
 
 HISTORY_SIZE = 6
 SESSIONS: dict[str, dict] = {} 
 
+class ChatIn(BaseModel):
+    message: str = ""
+
 router = APIRouter(prefix="/chat")
 
 @router.post("")
-def chat(body, request: Request, response: Response):
+def chat(body: ChatIn, request: Request, response: Response):
+    print("here")
     msg = body.message.strip()[:500]
     sid = request.cookies.get("sid") or uuid4().hex
     response.set_cookie("sid", sid, httponly=True, samesite="lax")
