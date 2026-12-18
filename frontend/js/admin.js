@@ -1,13 +1,12 @@
 const MATS = {
-  math: 'Mathématiques', ar: 'Arabe', fr: 'Français', svt: 'Sciences (SVT)', ei: 'Éducation islamique',
-  cahiers: 'Cahiers', stylos: 'Stylos', crayons: 'Crayons', fournitures: 'Fournitures'
+  math: 'Mathématiques', ar: 'Arabe', fr: 'Français', svt: 'Sciences (SVT)', ei: 'Éducation islamique', eng: 'Anglais', info: 'Informatique', ss: 'Sciences sociales',
+  cahiers: 'Cahiers', stylos: 'Stylos', geo: 'Géométrie', papier: 'Papier', protege: 'Protège-cahiers', des: 'Dessin et loisirs', fournitures: 'Fournitures'
 };
-const LIVRES = ['math', 'ar', 'fr', 'svt', 'ei'];                 // matières des livres
-const PAPS = ['cahiers', 'stylos', 'crayons', 'fournitures'];     // catégories de papeterie
+const LIVRES = ['math', 'ar', 'fr', 'svt', 'ei', 'eng', 'info', 'ss'];
+const PAPS = ['cahiers', 'stylos', 'geo', 'papier', 'protege', 'des', 'fournitures'];
 
 const $ = id => document.getElementById(id);
 
-// ---------- Petites aides pour créer des éléments ----------
 function el(tag, cls, text) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -35,24 +34,21 @@ async function call(action, data) {
     body: JSON.stringify(data || {}),
     credentials: 'include'
   });
-  const j = await r.json().catch(() => ({ error: 'Réponse invalide du serveur (PHP est-il lancé ?).' }));
-  if (r.status === 401 && action !== 'login') showLogin();          // session expirée
+  const j = await r.json().catch(() => ({ error: 'Réponse invalide du serveur' }));
+  if (r.status === 401 && action !== 'login') showLogin()
   if (!r.ok) throw new Error(j.error || 'Erreur');
   return j;
 }
 
-// Message d'état (vert = succès, rouge = erreur)
 function say(text, bad) { const s = $('status'); s.textContent = text; s.className = bad ? 'bad' : ''; }
 
-// ---------- Éditeur de champs (utilisé pour la modification ET l'ajout) ----------
 function editor(it = {}) {
   const type = select('Type', { livre: 'Livre', papeterie: 'Papeterie' });
-  const niveau = select('Niveau', { 1: 'Niveau 1', 2: 'Niveau 2' });
+  const niveau = select('Niveau', { 1: '1ere AEP', 2: '2eme AEP', 3: '3eme AEP', 4: '4eme AEP', 5: '5eme AEP', 6: '6eme AEP' });
   const mat = select('Matière ou catégorie', {});
   const titre = field('Titre', it.titre), prix = field('Prix (DH)', it.prix, 'number'), qte = field('Quantité', it.quantite, 'number');
   type.value = it.type || 'livre'; niveau.value = it.niveau || 1;
 
-  // Les matières proposées dépendent du type ; le niveau ne concerne que les livres
   const refresh = () => {
     const keys = type.value === 'livre' ? LIVRES : PAPS;
     mat.replaceChildren(...keys.map(k => { const o = el('option', '', MATS[k]); o.value = k; return o; }));
@@ -68,31 +64,25 @@ function editor(it = {}) {
   };
 }
 
-// ---------- Exécute une action puis recharge le tableau ----------
-// (le rechargement ramène la ligne à l'état normal : Modifier / Supprimer)
 async function run(action, data) {
   try { await call(action, data); await load(); say('Enregistré dans la base de données.'); return true; }
   catch (e) { say(e.message, true); return false; }
 }
 
-// ---------- Une ligne du tableau ----------
 function row(it) {
   const tr = el('tr');
 
-  // État normal : boutons Modifier / Supprimer
   const draw = () => {
     tr.className = '';
     tr.replaceChildren(td(it.id), td(it.type), td(MATS[it.matiere] || it.categorie),
       td(it.titre), td(it.prix + ' DH'), td(it.quantite),
       td(btn('Modifier', '', edit), btn('Supprimer', 'danger', ask)));
   };
-  // Modifier : les cases deviennent des champs, puis Confirmer / Annuler
   const edit = () => {
     const ed = editor(it); tr.className = 'editing';
     tr.replaceChildren(td(it.id), ...ed.els.map(e => td(e)),
       td(btn('Confirmer', 'ok', () => run('update', { id: it.id, ...ed.get() })), btn('Annuler', '', draw)));
   };
-  // Supprimer : demande confirmation, puis Confirmer / Annuler
   const ask = () => {
     tr.className = 'deleting';
     tr.lastChild.replaceChildren(el('strong', '', 'Supprimer ? '),

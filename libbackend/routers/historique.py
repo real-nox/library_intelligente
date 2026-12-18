@@ -1,8 +1,5 @@
 import re
-
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel
-
 from data.historiquedb import deleteAllHistorique, deleteHistorique, getHistorique
 
 SID_RE = re.compile(r"^[0-9a-f]{32}$")
@@ -20,7 +17,8 @@ def get_sid(request: Request) -> str:
 def history(request: Request, action: str = "list"):
     sid = get_sid(request)
     if action == "list":
-        return getHistorique(sid, False)
+        isAdmin = bool(request.cookies.get("admin_sid", ""))
+        return getHistorique(sid, isAdmin)
     if action == "clear":
         return deleteAllHistorique(sid)
     raise HTTPException(status_code=400, detail=f"Unknown action: {action}")
