@@ -61,7 +61,7 @@ function render() {
     const t0 = new Date(); t0.setHours(0, 0, 0, 0);
     const q = term.toLowerCase();
     const shown = items.filter(i => {
-        const d = new Date(i.date);
+        const d = new Date(i.created_at);
         if (filter === 'today' && d < t0) return false;
         if (filter === 'week' && d < t0.getTime() - 6 * 864e5) return false;
         return !q || (i.question + ' ' + i.reponse).toLowerCase().includes(q);
@@ -75,9 +75,9 @@ function render() {
     }
     let html = '', last = '';
     shown.forEach(i => {
-        const lab = dayLabel(i.date);
+        const lab = dayLabel(i.created_at);
         if (lab !== last) { html += '<div class="day">' + esc(lab) + '</div>'; last = lab; }
-        const h = new Date(i.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        const h = new Date(i.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
         html += '<article class="entry">' +
             '<div class="bubble me">' + fmt(i.question) + '</div>' +
             '<div class="bubble bot">' + fmt(i.reponse) + '</div>' +
