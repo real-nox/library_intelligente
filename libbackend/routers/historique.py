@@ -1,11 +1,21 @@
-from fastapi import APIRouter, Response, Request
+from typing import Annotated
+from fastapi import APIRouter, HTTPException, Request, Query
 from data.historiquedb import getHistorique
 
 router = APIRouter(prefix="/api/history")
 
+
 @router.get("")
-def getAllHistory(request: Request, response: Response):
-    sid: str = request.cookies.get("sid") or ""
+def getAllHistory(
+    type_: Annotated[str | None, Query(alias="type")],
+    request: Request,
+):
+    sid = request.cookies.get("sid") or ""
     isAdmin = (request.cookies.get("isAdmin") or "").lower() in ("1", "true", "yes")
 
-    return getHistorique(sid=sid, isAdmin=isAdmin)
+    if not sid and not isAdmin:
+        raise HTTPException(status_code=401, detail="Missing session")
+
+    if type_ == 'list':
+        return getHistorique(sid=sid, isAdmin=isAdmin)
+    return {'hi': "hello"}
