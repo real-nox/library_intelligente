@@ -5,6 +5,7 @@ import unicodedata
 from collections import Counter
 from functools import cache
 from pathlib import Path
+from data.db import supabase
 
 SEARCH_THRESHOLD = 0.2
 SEARCH_LIMIT = 3   
@@ -38,6 +39,18 @@ _TRANSLATE = str.maketrans({
     "أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه",        # variantes de l'arabe
 })
 
+def load_items_pg() -> list[dict]:
+    items, start, step = [], 0, 1000
+    while True:
+        rows = (supabase.table("produits")
+                .select("id,type,niveau,titre,categorie,prix,quantite")
+                .order("id")
+                .range(start, start + step - 1)
+                .execute()).data
+        items += rows
+        if len(rows) < step:
+            return items
+        start += step
 
 def normalize(s: str) -> str:
     """"Mathématiques Niveau 2" -> "mathematiques niveau 2" """
