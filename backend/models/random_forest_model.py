@@ -3,7 +3,6 @@ import numpy as np
 from sklearn.ensemble import RandomForestRegressor
 
 class ForestModel:
-    """Random forest matching the PHP: 40 trees, depth <= 6, bagging, random feature subset per split."""
 
     def __init__(self, trees: int = 40, max_depth: int = 6, seed: int = 42):
         self.trees = trees
@@ -34,6 +33,5 @@ class ForestModel:
         return float(pred)
 
     def importances(self, feature_names=None):
-        """Which features drive the price (new, not in the PHP)."""
         names = feature_names or [f"x{i}" for i in range(len(self.model.feature_importances_))]
         return sorted(zip(names, self.model.feature_importances_), key=lambda t: -t[1])

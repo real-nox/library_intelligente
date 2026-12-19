@@ -1,4 +1,3 @@
-"""Réseau de neurones : 1 couche cachée (6 neurones tanh), sortie linéaire."""
 import warnings
 
 import numpy as np

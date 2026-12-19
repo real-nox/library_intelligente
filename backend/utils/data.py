@@ -2,7 +2,7 @@ import json
 import math
 import os
 import re
-from data.db import supabase
+from backend.data.db import supabase
 
 RATE_LABELS = {
     "print_bw": "Impression noir et blanc",
