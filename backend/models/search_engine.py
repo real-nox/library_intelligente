@@ -19,6 +19,7 @@ MATIERE_INDEX = {
     "protege": "protège-cahiers", "des": "dessin et loisirs", "crayons": "crayons",
     "fournitures": "fournitures",
 }
+
 # Noms affichés au visiteur
 MATIERE_AFFICHEE = {
     "math": "Mathématiques", "ar": "Arabe", "fr": "Français", "svt": "Sciences (SVT)",

@@ -21,12 +21,18 @@ class SearchIn(BaseModel):
     maxPrice: Optional[float] = Field(None, ge=0)
     type: Optional[Literal["livre", "papeterie"]] = None
     matiere: Optional[Literal[tuple(MATIERE_INDEX)]] = None
-    niveau: Optional[Literal[1, 2]] = None
+    niveau: Optional[int] = Field(None, ge=1, le=6) 
     onlyAvailable: bool = False
 
 @router.post("")
 def search(body: SearchIn):
-    opts = body.model_dump(exclude={"query"}, exclude_none=True)
-    results = search_index(get_index(), body.query, opts)
+    results = search_index(
+        get_index(), body.query,
+        max_price=body.maxPrice,
+        type=body.type,
+        matiere=body.matiere or "",
+        niveau=body.niveau,
+        only_available=body.onlyAvailable,
+    )
     return {"query": body.query, "normalized": prepare(body.query),
             "threshold": SEARCH_THRESHOLD, "count": len(results), "results": results}
