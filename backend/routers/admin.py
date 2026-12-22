@@ -32,7 +32,6 @@ def out(data, status: int = 200) -> JSONResponse:
     return JSONResponse(data, status_code=status)
 
 
-# ---------- Session admin ----------
 def _token(request: Request) -> str:
     t = request.cookies.get(COOKIE, "")
     return t if TOKEN_RE.match(t) else ""
@@ -48,7 +47,7 @@ def is_logged(request: Request) -> bool:
 
 
 def start_session() -> str:
-    tok = secrets.token_hex(32)                      # nouveau jeton à chaque connexion (comme session_regenerate_id)
+    tok = secrets.token_hex(32)     
     supabase.table("sessions").upsert(
         {"sid": "admin-" + tok, "data": {"admin": True, "expires": time.time() + ADMIN_TTL},
          "updated_at": datetime.now(timezone.utc).isoformat()},
@@ -206,7 +205,6 @@ def handle(request: Request, action: str, b: dict) -> JSONResponse:
 
 @router.post("")
 async def admin(request: Request, action: str = ""):
-    # Seules les requêtes JSON sont acceptées (protection contre les formulaires venus d'autres sites)
     if "application/json" not in request.headers.get("content-type", ""):
         return out({"error": "Requête invalide."}, 400)
     try:
@@ -219,4 +217,4 @@ async def admin(request: Request, action: str = ""):
         return await run_in_threadpool(handle, request, action, b)
     except Exception as e:
         print("admin:", e)
-        return out({"error": "Erreur du serveur."}, 500)       # détails non affichés au visiteur
+        return out({"error": "Erreur du serveur."}, 500)    

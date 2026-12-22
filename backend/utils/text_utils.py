@@ -21,4 +21,4 @@ def keywords(words: list[str]) -> list[str]:
                 p = re.sub(r"[sx]$", "", p)
             if len(p) >= 2 and p not in _STOP:
                 out.append(p)
-    return list(dict.fromkeys(out))                       #
+    return list(dict.fromkeys(out))

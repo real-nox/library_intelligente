@@ -13,10 +13,10 @@ def correct_words(words: list[str], catalog: list[dict]) -> list[str]:
     def fix(w: str) -> str:
         if not re.fullmatch(r"[a-z]{4,}", w) or w in vocab_set:
             return w
-        best, best_dist = w, (2 if len(w) >= 7 else 1) + 1   # distance max : 1 (< 7 lettres) ou 2
+        best, best_dist = w, (2 if len(w) >= 7 else 1) + 1
         for v in vocab:
             d = Levenshtein.distance(w, v)
-            if d < best_dist:                                # strict : le premier meilleur gagne
+            if d < best_dist:
                 best, best_dist = v, d
         return best
 
@@ -24,7 +24,6 @@ def correct_words(words: list[str], catalog: list[dict]) -> list[str]:
 
 
 def find_product(msg: str, catalog: list[dict]) -> dict | None:
-    """Produit dont le titre contient le plus de mots du message."""
     words = set(correct_words(keywords([msg]), catalog))
     best, best_score = None, 0
     for p in catalog:

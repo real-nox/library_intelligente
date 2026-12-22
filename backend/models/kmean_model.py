@@ -1,16 +1,15 @@
 import math
 import numpy as np
 from sklearn.cluster import KMeans
+from utils.data import fmt_dh
 
 def _scale(values):
-    """Center and reduce (population std, ddof=0, zero std replaced by 1, like the PHP's ?: 1)."""
     v = np.asarray(values, dtype=float)
     sd = v.std()
     return (v - v.mean()) / (sd if sd else 1.0)
 
 
 def kmeans_labels(points, k: int = 3):
-    """points: array of shape (n, 2) = [scaled log price, scaled log stock]."""
     points = np.asarray(points, dtype=float)
 
     order = sorted(range(len(points)), key=lambda i: tuple(points[i]))
@@ -20,10 +19,6 @@ def kmeans_labels(points, k: int = 3):
         n_clusters=k,init=centers,n_init="auto",max_iter=50,algorithm="lloyd",
     )
     return km.fit_predict(points)
-
-
-def _dh(v: float) -> str:
-    return f"{v:,.2f}".replace(",", " ").replace(".", ",")
 
 
 def kmeans_reply(catalog: list[dict], product: dict | None = None) -> str:
@@ -48,7 +43,7 @@ def kmeans_reply(catalog: list[dict], product: dict | None = None) -> str:
         if product:
             lines.append(f"{product['titre']} appartient au groupe {n}.")
         lines.append(
-            f"Groupe {n} : {len(g)} produit(s), prix moyen {_dh(avg(g, 'prix'))}, "
+            f"Groupe {n} : {len(g)} produit(s), prix moyen {fmt_dh(avg(g, 'prix'))}, "
             f"stock moyen {math.floor(avg(g, 'quantite') + 0.5)}"
             f"\n  ex : {', '.join(p['titre'] for p in g[:3])}"
         )

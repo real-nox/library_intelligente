@@ -10,6 +10,7 @@ from .tf_idf_model import similar_products
 from .spelling import correct_words, find_product
 from utils.algorithme import (keywords,normalize, price_reply, _dh as money)
 from utils.data import describe_print_answer, detect_print_intent, get_products, get_rates
+from utils.constants import NUM, ORDINALS
 
 load_dotenv()
 GROQ_KEY = os.getenv("GROQ_KEY")
@@ -45,15 +46,11 @@ def write_reply(user: str, data: str, fallback: str, s: dict) -> str:
     messages = [{"role": "system", "content": system}, *s["history"], {"role": "user", "content": user}]
     return groq(messages) or fallback
 
-ORDINALS = {"premier": 1, "1er": 1, "deuxieme": 2, "second": 2, "troisieme": 3,
-            "quatrieme": 4, "cinquieme": 5, "dernier": -1}
-NUM = r"(\d+(?:[.,]\d+)?)"
-
 def _f(v: str) -> float:
     return float(v.replace(",", "."))
 
+# si pas de groq on a backup
 def basic_analysis(msg: str) -> dict:
-    """Secours si Groq ne répond pas."""
     t = normalize(msg)
     if m := re.search(r"\b(premier|1er|deuxieme|second|troisieme|quatrieme|cinquieme|dernier|[1-5] ?(?:e|eme))\b", t):
         w = m.group(1)
@@ -76,7 +73,7 @@ def basic_analysis(msg: str) -> dict:
     return {"intent": "search", "keywords": [t]}
 
 
-def analyze(msg: str, shown: list[dict], s: dict) -> dict:
+def analyze(msg: str, shown, s: dict) -> dict:
     listing = "".join(f"{n}. {p['titre']}\n" for n, p in enumerate(shown, 1)) or "aucun\n"
     system = ("Analyse le dernier message d'un client d'une librairie-papeterie. Réponds uniquement par un objet JSON :\n"
               '{"intent":"search|top|followup|print|chat","keywords":[],"min_price":null,"max_price":null,'
@@ -157,7 +154,6 @@ def handle(msg: str, s: dict) -> str:
             "donner les tarifs d'impression.",
             "Bonjour ! Cherchez un produit, demandez le « top 5 », un budget ou les tarifs d'impression.", s)
 
-    # --- Sélection des produits ---
     sort = a.get("sort")
     price = lambda p: float(p["prix"])
     items: dict[int, dict] = {}
@@ -214,7 +210,6 @@ def handle(msg: str, s: dict) -> str:
             return "Je n'ai rien trouvé. Essayez un autre nom ou un autre budget."
         s["last_ids"] = [p["id"] for p in items.values()]
 
-    # --- Lignes et total (calculés par Python, jamais par Groq) ---
     qty = max(1, min(1000, int(num(a, "quantity") or 1)))
     lines, total, orderable = [], 0.0, True
     for n, p in items.items():
