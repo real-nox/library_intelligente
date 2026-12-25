@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="./css/style.css">
     <link rel="stylesheet" href="./css/site.css">
     <link rel="stylesheet" href="./css/index.css">
+    <link rel="stylesheet" href="./css/cart.css">
 </head>
 
 <body>
@@ -29,6 +30,13 @@
                     <li class="nav-item"><a class="nav-link" href="#imprimer">Imprimer</a></li>
                     <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
                     <li class="nav-item"><a class="nav-link" href="./pages/historique.html">Historique</a></li>
+                    <li class="nav-item"><a class="nav-link cart-link" href="pages/panier.html"><svg width="18"
+                                height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="9" cy="20" r="1.4" />
+                                <circle cx="18" cy="20" r="1.4" />
+                                <path d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 7H6" />
+                            </svg> Panier<span class="cart-badge" aria-label="articles dans le panier"></span></a></li>
                 </ul>
             </div>
         </nav>
@@ -147,10 +155,15 @@
         </section>
     </main>
 
-    <footer class="footer">&copy; Librairie Intelligente. Tous droits réservés.</footer>
+    <!-- Section « qualités » : remplie par ui.js -->
+  <div data-qualites></div>
+
+  <footer class="footer">&copy; Librairie Intelligente. Tous droits réservés.</footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="./js/apiConfig.js"></script>
+  <script src="./js/ui.js"></script>
+    <script src="./js/cart.js"></script>
     <script src="./js/main.js"></script>
     <script>
         document.querySelectorAll('#menu .nav-link').forEach(function (a) {

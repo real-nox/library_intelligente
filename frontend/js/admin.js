@@ -75,7 +75,11 @@ function editor(it = {}) {
 }
 
 async function run(action, data) {
-  try { await call(action, data); await load(); say('Enregistré dans la base de données.'); return true; }
+  try {
+    await call(action, data); await load(); say('Enregistré dans la base de données.');
+    LI.popup({ add: 'Produit ajouté', update: 'Produit modifié', delete: 'Produit supprimé' }[action] || 'Enregistré');
+    return true;
+  }
   catch (e) { say(e.message, true); return false; }
 }
 
@@ -156,9 +160,10 @@ async function saveRates() {
 $('saveRates').onclick = saveRates;
 
 // ---------- Écrans : connexion / administration ----------
-function showLogin() { $('app').hidden = true; $('login').hidden = false; }
+// Le bouton de déconnexion est masqué dans le HTML : visible seulement si connecté
+function showLogin() { $('app').hidden = true; $('login').hidden = false; $('logout').hidden = true; }
 async function showApp() {
-  $('login').hidden = true; $('app').hidden = false;
+  $('login').hidden = true; $('app').hidden = false; $('logout').hidden = false;
   try { await load(); } catch (e) { say(e.message, true); }
   loadRates();
 }
@@ -166,7 +171,11 @@ async function showApp() {
 // Formulaire d'ajout
 const addEd = editor();
 $('addFields').append(...addEd.els);
-$('addBtn').onclick = async () => { if (await run('add', addEd.get())) addEd.clear(); };
+$('addBtn').onclick = async () => {
+  $('addBtn').disabled = true;   // Évite d'ajouter deux fois le même article par double clic
+  if (await run('add', addEd.get())) addEd.clear();
+  $('addBtn').disabled = false;
+};
 
 // Connexion
 $('loginForm').onsubmit = async e => {

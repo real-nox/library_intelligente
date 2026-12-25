@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Librairie Intelligente | Mon panier</title>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="shortcut icon" href="../images/logo.png" type="image/x-icon">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/site.css">
+  <link rel="stylesheet" href="../css/cart.css">
+</head>
+
+<body class="catalogue">
+  <header class="site-nav">
+    <nav class="navbar navbar-expand-md wrap py-2" aria-label="Navigation principale">
+      <a class="navbar-brand" href="../index.html" aria-label="Accueil"><img src="../images/logo.png" alt="Librairie Intelligente"></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse justify-content-md-end" id="menu">
+        <ul class="navbar-nav gap-2 pt-3 pt-md-0">
+          <li class="nav-item"><a class="nav-link" href="cahiers.html">Papeterie</a></li>
+          <li class="nav-item"><a class="nav-link" href="niveau1.html">Livres</a></li>
+          <li class="nav-item"><a class="nav-link" href="../index.html#imprimer">Imprimer</a></li>
+          <li class="nav-item"><a class="nav-link" href="../index.html#contact">Contact</a></li>
+          <li class="nav-item"><a class="nav-link" href="historique.html">Historique</a></li>
+          <li class="nav-item"><a class="nav-link cart-link active" aria-current="page" href="panier.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 7H6"/></svg> Panier<span class="cart-badge" aria-label="articles dans le panier"></span></a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <!-- En-tête avec image -->
+  <section class="hero hero--small hero--books">
+    <h1>Mon panier</h1>
+  </section>
+
+  <main class="wrap pb-5 li-panier">
+    <div class="li-top"><a class="cta li-outline" href="suivi.html">Suivre mes commandes</a></div>
+    <div id="cartNotes" class="alert alert-warning" hidden></div>
+
+    <div id="cartEmpty" class="empty-cart" hidden>
+      <h2 class="h4 mb-2">Votre panier est vide</h2>
+      <p class="mb-4">Ajoutez des livres ou des fournitures pour préparer votre commande.</p>
+      <a class="cta" href="niveau1.html">Voir les livres</a> <a class="cta" href="cahiers.html">Voir la papeterie</a>
+    </div>
+
+    <div id="cartRow" hidden>
+      <!-- Récapitulatif : reste visible sous la barre de navigation -->
+      <aside class="summary" aria-label="Récapitulatif">
+        <div class="r"><span>Total articles</span><strong id="sumCount">0</strong></div>
+        <div class="r"><span>Prix total (hors livraison)</span><strong class="total" id="sumTotal">0 DH</strong></div>
+        <small id="sumDate"></small>
+        <button class="btn-valider" id="validate" type="button">Valider le panier</button>
+      </aside>
+      <div id="cartList"></div>
+    </div>
+  </main>
+
+  <!-- Commande : 1 mode, 2 code (librairie) ou coordonnées (livraison), 3 confirmation -->
+  <dialog class="li-order" id="payModal" aria-label="Validation de la commande">
+    <button class="li-x" id="payClose" type="button" aria-label="Fermer">×</button>
+    <section id="st1">
+      <h2>Choisissez le mode de livraison</h2>
+      <button class="pay-opt" type="button" data-mode="livraison"><strong>À la livraison</strong><span>Vous payez le livreur. Frais de livraison : <span id="fraisTxt"></span>.</span></button>
+      <button class="pay-opt" type="button" data-mode="librairie"><strong>À la librairie</strong><span>Vous payez directement en récupérant votre commande.</span></button>
+      <p class="err" id="modeErr" role="alert"></p>
+    </section>
+
+    <section id="stCode" hidden>
+      <h2>Votre code de récupération de panier</h2>
+      <div class="code-box" id="codeBox"></div>
+      <p class="li-muted">Montrez ce code à la librairie. Il est aussi enregistré dans « Suivre mes commandes ».</p>
+      <button class="cta w-100 li-green" type="button" id="codeOk">Confirmer</button>
+    </section>
+
+    <section id="st2" hidden>
+      <h2>Remplissez vos informations</h2>
+      <form id="clientForm" novalidate>
+        <label class="form-label fw-bold" for="fNom">Nom complet</label><input class="form-control mb-2" id="fNom" autocomplete="name">
+        <label class="form-label fw-bold" for="fMail">E-mail</label><input class="form-control mb-2" id="fMail" type="email" autocomplete="email">
+        <label class="form-label fw-bold" for="fTel">Numéro de téléphone</label><input class="form-control mb-2" id="fTel" type="tel" autocomplete="tel" placeholder="06 12 34 56 78">
+        <label class="form-label fw-bold" for="fAdr">Adresse</label><input class="form-control mb-3" id="fAdr" autocomplete="street-address">
+        <p class="mb-1 d-flex justify-content-between"><span>Frais de livraison</span><strong id="fFrais"></strong></p>
+        <p class="mb-3 d-flex justify-content-between fs-5"><span>Total à payer</span><strong id="fTotal" class="li-price"></strong></p>
+        <div id="formErr" class="err mb-2" role="alert"></div>
+        <div class="li-pop-actions">
+          <button class="cta li-green" type="submit">Confirmer</button>
+          <button class="cta li-outline" type="button" id="back">Retour</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="st3" hidden>
+      <div class="li-pop-icon ok">✓</div>
+      <h2>Votre commande a été soumise</h2>
+      <p class="li-muted" id="doneMsg"></p>
+      <div class="li-pop-actions">
+        <a class="cta" href="suivi.html">Suivre mes commandes</a>
+        <button class="cta li-outline" type="button" id="done">Terminer</button>
+      </div>
+    </section>
+  </dialog>
+
+  <footer class="footer">&copy; Librairie Intelligente. Tous droits réservés.</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/apiConfig.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/cart.js"></script>
+  <script src="../js/panier.js"></script>
+  <script src="../js/main.js"></script>
+</body>
+
+</html>
