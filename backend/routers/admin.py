@@ -218,3 +218,8 @@ async def admin(request: Request, action: str = ""):
     except Exception as e:
         print("admin:", e)
         return out({"error": "Erreur du serveur."}, 500)    
+
+@router.post("/orders")
+async def getListOrders():
+    res =  supabase.table("commandes").select().execute()
+    return res.data
