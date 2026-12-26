@@ -1,4 +1,3 @@
-// value de <option> => noms possibles dans la base
 const NOMS = {
   cahiers: ["Cahiers"],
   stylos: ["Stylos", "Stylo", "Écriture"],
@@ -9,10 +8,10 @@ const NOMS = {
   des: ["Dessin et loisirs"],
 };
 
-// Ignore les accents et la casse : « Éducation islamique » = « Education Islamique »
+
 const norm = (s) =>
   String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-// La valeur de la base correspond-elle à l'option (code ou l'un des noms) ?
+
 const memeCategorie = (valeur, code) =>
   [code, ...(NOMS[code] || [])].some((n) => norm(n) === norm(valeur));
 
@@ -42,18 +41,16 @@ async function loadBooks() {
           credentials: "include",
         },
       );
-      // Une erreur du serveur n'est pas une liste de produits
       if (!r.ok) throw new Error("HTTP " + r.status);
       books = await r.json();
     }
   } catch (e) {
-    console.error(e); // Ne pas masquer les erreurs
+    console.error(e);
   }
   window.BOOKS = books;
   render();
 }
 
-// Carte commune (cart.js) ; le code de la catégorie sert aux couleurs
 function makeCard(b) {
   return Cart.productCard(b, Object.keys(NOMS).find((c) => memeCategorie(b.categorie, c)));
 }
@@ -88,7 +85,6 @@ let searchSeq = 0;
 async function suggest(q, m, seq) {
   await new Promise((r) => setTimeout(r, 300));
   if (seq !== searchSeq) return;
-  // La recherche n'accepte que "livre" ou "papeterie" (pas "livres")
   const filters = { type: PAGE.type === "papeterie" ? "papeterie" : "livre" };
   if (m) filters.matiere = m;
   const found = await smartSearch(q, filters);

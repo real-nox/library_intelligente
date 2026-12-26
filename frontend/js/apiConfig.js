@@ -1,14 +1,23 @@
-// En local, le frontend (Apache/XAMPP, Live Server...) et FastAPI (port 8000)
-// sont deux serveurs différents : il faut donner l'adresse complète de l'API.
-// En ligne, on garde des adresses relatives (/api/...).
-const EN_LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
-const API_BASE = EN_LOCAL ? "http://" + location.hostname + ":8000" : "";
-
-let APIS = {
-  API_ADMIN: API_BASE + "/api/admin",
-  API_BOOKS: API_BASE + "/api/books",
-  API_CHAT: API_BASE + "/api/chat",
-  API_SEARCH: API_BASE + "/api/search",
-  API_HISTORY: API_BASE + "/api/history",
-  API_ORDERS: API_BASE + "/api/orders", // POST : crée la commande
+const APIS = {
+    API_ADMIN: "/api/admin",
+    API_BOOKS: "/api/books",
+    API_CHAT: "/api/chat",
+    API_SEARCH: "/api/search",
+    API_HISTORY: "/api/history",
+    API_PRINT: "/api/print",
+    API_ADMIN_PRINT: "/api/admin/print",
 };
+
+let testing = false
+
+if (testing) {
+    APIS = {
+        API_ADMIN: "http://localhost:8000/admin",
+        API_BOOKS: "http://localhost:8000/books",
+        API_CHAT: "http://localhost:8000/chat",
+        API_SEARCH: "http://localhost:8000/search",
+        API_HISTORY: "http://localhost:8000/history",
+        API_PRINT: "http://localhost:8000/print",
+        API_ADMIN_PRINT: "http://localhost:8000/admin/print"
+    }
+}

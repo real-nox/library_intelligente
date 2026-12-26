@@ -6,7 +6,6 @@ function fmt(text) {
     return String(text).split(/(https?:\/\/[^\s)]+)/g).map(part => {
         if (/^https?:\/\//.test(part)) return '<a href="' + esc(part) + '" target="_blank" rel="noopener">Voir le livre</a>';
         if (!term) return esc(part);
-        // On découpe le texte brut sur le terme cherché, puis on échappe chaque morceau
         const re = new RegExp('(' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
         return part.split(re).map((s, i) => i % 2 ? '<mark>' + esc(s) + '</mark>' : esc(s)).join('');
     }).join('');

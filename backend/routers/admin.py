@@ -11,8 +11,7 @@ from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
 from utils.data import get_rates, save_rates, validate_rates
-# Client avec la clé service : passe outre la RLS (côté serveur uniquement)
-from data.db import supabase_admin as supabase
+from data.db import supabase
 
 router = APIRouter(prefix="/api/admin")
 from models.search_engine import MATIERE_AFFICHEE, matiere_code, niveau_num, type_code

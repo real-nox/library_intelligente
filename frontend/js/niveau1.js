@@ -10,7 +10,6 @@ const NOMS = {
   ss: ["Sciences sociales"],
 };
 
-// Ignore les accents et la casse : « Éducation islamique » = « Education Islamique »
 const norm = (s) =>
   String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 // La valeur de la base correspond-elle à l'option (code ou l'un des noms) ?
@@ -21,9 +20,9 @@ let books = [];
 window.BOOKS = books;
 const selNiveau = document.getElementById("niveau"); // Filtre par niveau
 
-const grid = document.getElementById("books");
-const selMatiere = document.getElementById("matiere");
-const inpRecherche = document.getElementById("recherche");
+const grid = document.getElementById('books');
+const selMatiere = document.getElementById('matiere');
+const inpRecherche = document.getElementById('recherche');
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -49,7 +48,6 @@ async function loadBooks() {
   render();
 }
 
-// Carte commune (cart.js) ; le code de la catégorie sert aux couleurs
 function makeCard(b) {
   return Cart.productCard(b, Object.keys(NOMS).find((c) => memeCategorie(b.categorie, c)));
 }

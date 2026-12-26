@@ -1,5 +1,9 @@
 {
   "rewrites": [
+    { "source": "/admin/print", "destination": "/pages/admin-print.html" },
+    { "source": "/api/admin/print/:path*", "destination": "https://library-intelligente.fastapicloud.dev/api/admin/print/:path*" },
+    { "source": "/api/print", "destination": "https://library-intelligente.fastapicloud.dev/api/print" },
+    { "source": "/api/print/:path*", "destination": "https://library-intelligente.fastapicloud.dev/api/print/:path*" },
     { "source": "/api/history/:id", "destination": "https://library-intelligente.fastapicloud.dev/api/history/:id" },
     { "source": "/api/books",    "destination": "https://library-intelligente.fastapicloud.dev/api/books" },
     { "source": "/api/chat",    "destination": "https://library-intelligente.fastapicloud.dev/api/chat" },
