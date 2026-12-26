@@ -1,11 +1,12 @@
+
 (function () {
-  var ORDERS_URL = (window.API_BASE || '') + '/api/orders'; 
+  // Noms des champs dans la réponse du serveur (le premier trouvé est utilisé)
   var F = {
-    id: ['id', 'order_id', 'number'],
-    client: ['client', 'customer', 'customer_name', 'name'],
-    date: ['created_at', 'date', 'createdAt'],
-    total: ['total', 'amount', 'price'],
-    status: ['status', 'statut', 'state']
+    id: ['id', 'order_id', 'numero'],
+    client: ['client', 'nom', 'customer', 'customer_name'],
+    date: ['created_at', 'date'],
+    total: ['total', 'montant'],
+    status: ['statut', 'status']
   };
 
   var $ = function (s) { return document.querySelector(s); };
@@ -56,26 +57,24 @@
   }
   window.renderOrders = renderOrders;
 
+  // Utilise call() de admin.js : même serveur, même session, action « list_orders »
   function load() {
     statusEl.textContent = 'Chargement des commandes…';
-    return fetch(ORDERS_URL, { headers: authHeaders(), credentials: 'include' })
-      .then(function (r) {
-        if (!r.ok) throw new Error('Erreur ' + r.status);
-        return r.json();
-      })
+    return call('list_orders')
       .then(function (data) {
-        var list = Array.isArray(data) ? data : (data.orders || data.data || []);
+        var list = Array.isArray(data) ? data : (data.orders || data.items || []);
         renderOrders(list);
         statusEl.textContent = list.length + ' commande' + (list.length > 1 ? 's' : '');
       })
       .catch(function (e) {
-        statusEl.textContent = 'Impossible de charger les commandes (' + e.message + '). Vérifie ORDERS_URL dans js/admin-orders.js.';
+        statusEl.textContent = 'Impossible de charger les commandes : ' + e.message;
       });
   }
 
   var refresh = $('#ordersRefresh');
   if (refresh) refresh.addEventListener('click', load);
 
+  // Chargement automatique la première fois que l'onglet devient visible
   var loaded = false;
   function maybeLoad() { if (!panel.hidden && !loaded) { loaded = true; load(); } }
   new MutationObserver(maybeLoad).observe(panel, { attributes: true, attributeFilter: ['hidden'] });

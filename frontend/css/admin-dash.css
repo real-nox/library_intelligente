@@ -113,3 +113,58 @@
         grid-template-columns: repeat(2, 1fr);
     }
 }
+
+/* Commandes */
+.order-badge {
+    display: inline-block;
+    padding: .15rem .6rem;
+    border-radius: 999px;
+    font-size: .85rem;
+    font-weight: 700;
+    background: #dcebf7;
+    color: #0b3c5d;
+}
+
+.order-pending,
+.order-enattente,
+.order-nouvelle {
+    background: #fff4c7;
+}
+
+.order-done,
+.order-livree,
+.order-terminee,
+.order-paid,
+.order-payee {
+    background: #d6efe7;
+    color: #1f5f50;
+}
+
+.order-cancelled,
+.order-canceled,
+.order-annulee {
+    background: #f8dada;
+    color: #8a2a2a;
+}
+
+.orders-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Description dans le tableau des articles */
+.desc-cell {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    max-width: 22ch;
+}
+
+td textarea {
+    width: 100%;
+    min-width: 16ch;
+    resize: vertical;
+}

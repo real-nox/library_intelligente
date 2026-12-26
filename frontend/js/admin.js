@@ -43,13 +43,14 @@ async function call(action, data) {
 
 function say(text, bad) { const s = $('status'); s.textContent = text; s.className = bad ? 'bad' : ''; }
 
-// Champs d'un article. Le serveur attend : type, niveau, matiere, titre, prix, quantite.
+// Champs d'un article. Le serveur attend : type, niveau, matiere, titre, description, prix, quantite.
 // (niveau = classe 1 à 6, seulement pour les livres ; matiere = code de la matière ou de la catégorie)
 function editor(it = {}) {
   const type = select('Type', { livre: 'livre', papeterie: 'papeterie' });
   const niveau = select('Niveau', NIVEAUX);
   const mat = select('Matière ou catégorie', {});
   const titre = field('Titre', it.titre), prix = field('Prix (DH)', it.prix, 'number'), qte = field('Quantité', it.quantite, 'number');
+  const desc = el('textarea'); desc.rows = 2; desc.maxLength = 1000; desc.placeholder = 'Description'; desc.setAttribute('aria-label', 'Description'); desc.value = it.description ?? '';
   type.value = it.type || 'livre'; niveau.value = it.niveau || 1;
 
   const refresh = () => {
@@ -61,16 +62,18 @@ function editor(it = {}) {
   type.onchange = refresh; refresh();
 
   return {
-    els: [type, niveau, mat, titre, prix, qte],
+    // même ordre que les colonnes du tableau : type, niveau, matière, titre, description, prix, quantité
+    els: [type, niveau, mat, titre, desc, prix, qte],
     get: () => ({
       type: type.value,
       niveau: type.value === 'livre' ? Number(niveau.value) : null,
       matiere: mat.value,
       titre: titre.value.trim(),
+      description: desc.value.trim(),
       prix: prix.value,
       quantite: qte.value
     }),
-    clear: () => { titre.value = prix.value = qte.value = ''; }
+    clear: () => { titre.value = desc.value = prix.value = qte.value = ''; }
   };
 }
 
@@ -88,11 +91,13 @@ function row(it) {
 
   const draw = () => {
     tr.className = '';
-    // 8 colonnes, comme la ligne en cours de modification : id, type, niveau, matière, titre, prix, quantité, actions
+    // 9 colonnes, comme la ligne en cours de modification : id, type, niveau, matière, titre, description, prix, quantité, actions
+    const d = el('span', 'desc-cell', it.description || '—');
+    if (it.description) d.title = it.description;
     tr.replaceChildren(td(it.id), td(it.type),
       td(it.type === 'livre' ? (NIVEAUX[it.niveau] ?? it.niveau ?? '') : '—'),
       td(MATS[it.categorie] ?? it.categorie),
-      td(it.titre), td(it.prix + ' DH'), td(it.quantite),
+      td(it.titre), td(d), td(it.prix + ' DH'), td(it.quantite),
       td(btn('Modifier', '', edit), btn('Supprimer', 'danger', ask)));
   };
   const edit = () => {
@@ -115,7 +120,7 @@ function row(it) {
 async function load() {
   const items = await call('list');
   $('rows').replaceChildren(...items.map(row));
-  if (!items.length) { const tr = el('tr'), c = td('Aucun article pour le moment.'); c.colSpan = 8; tr.append(c); $('rows').append(tr); }
+  if (!items.length) { const tr = el('tr', 'dash-empty'), c = td('Aucun article pour le moment.'); c.colSpan = 9; tr.append(c); $('rows').append(tr); }
 }
 
 // ---------- Tarifs impression et photocopie ----------
