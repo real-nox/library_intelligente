@@ -1,6 +1,3 @@
-"""Commandes : POST /api/orders (créer) et GET /api/orders/{code} (suivi).
-À brancher dans main.py : app.include_router(orders.router)
-supabase_admin = client avec la clé secrète, côté serveur uniquement."""
 import logging
 import secrets
 from decimal import Decimal
@@ -10,7 +7,7 @@ from fastapi import APIRouter, HTTPException
 from postgrest.exceptions import APIError
 from pydantic import BaseModel, EmailStr, Field, conint, constr, field_validator
 
-from data.db import supabase_admin as supabase
+from data.db import supabase
 
 router = APIRouter(prefix="/api/orders", tags=["orders"])
 log = logging.getLogger(__name__)
