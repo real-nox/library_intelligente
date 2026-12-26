@@ -1,9 +1,10 @@
-const APIS = {
-    API_ADMIN: "/api/admin",
-    API_BOOKS: "/api/books",
-    API_CHAT: "/api/chat",
-    API_SEARCH: "/api/search",
-    API_HISTORY: "/api/history",
+let APIS = {
+    API_ADMIN: API_BASE + "/api/admin",
+    API_BOOKS: API_BASE + "/api/books",
+    API_CHAT: API_BASE + "/api/chat",
+    API_SEARCH: API_BASE + "/api/search",
+    API_HISTORY: API_BASE + "/api/history",
+    API_ORDERS: API_BASE + "/api/orders",
     API_PRINT: "/api/print",
     API_ADMIN_PRINT: "/api/admin/print",
 };
