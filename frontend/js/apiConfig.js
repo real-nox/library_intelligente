@@ -9,7 +9,7 @@ let APIS = {
     API_ADMIN_PRINT: "/api/admin/print",
 };
 
-let testing = true
+let testing = false
 
 if (testing) {
     APIS = {
