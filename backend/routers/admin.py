@@ -166,6 +166,7 @@ def handle(request: Request, action: str, b: dict) -> JSONResponse:
         return out([to_api(r) for r in rows])
     if action in ("add", "update"):
         fields = clean(b)
+        print(fields)
         if fields is None:
             return out({"error": "Champs invalides : vérifiez le titre, le prix et la quantité."}, 422)
         fmt, rows = load_formats()
