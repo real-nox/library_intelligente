@@ -2,7 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from data.db import supabase
 
-from routers import books, admin, chat, search, historique, admin_print, print_jobs
+from routers import books, admin, chat, search, historique, admin_print, print_jobs, orders
 
 app = FastAPI()
 
@@ -23,6 +23,7 @@ app.include_router(admin.router)
 app.include_router(search.router)
 app.include_router(admin_print.router)
 app.include_router(print_jobs.router)
+app.include_router(orders.router)
 
 @app.get("/api/")
 async def root():
