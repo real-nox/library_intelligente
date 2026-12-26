@@ -10,6 +10,7 @@
     { "source": "/api/search",  "destination": "https://library-intelligente.fastapicloud.dev/api/search" },
     { "source": "/api/history", "destination": "https://library-intelligente.fastapicloud.dev/api/history" },
     { "source": "/api/admin", "destination": "https://library-intelligente.fastapicloud.dev/api/admin" },
-    { "source": "/api/orders", "destination": "https://library-intelligente.fastapicloud.dev/api/orders"}
+    { "source": "/api/orders", "destination": "https://library-intelligente.fastapicloud.dev/api/orders"},
+    { "source": "/api/orders/:id", "destination": "https://library-intelligente.fastapicloud.dev/api/orders/:id" }
   ]
 }
