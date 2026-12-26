@@ -92,27 +92,6 @@ main {
     margin: 0 0 1.4rem
 }
 
-/* boutons (classe .cta : on évite .btn qui existe déjà dans style.css et Bootstrap) */
-.cta {
-    display: inline-block;
-    padding: 11px 26px;
-    border: 0;
-    border-radius: 99px;
-    background: var(--blue);
-    color: #fff;
-    font-weight: 700;
-    cursor: pointer
-}
-
-.cta:hover {
-    filter: brightness(.9);
-    color: #fff
-}
-
-.cta--wa {
-    background: #1FA855
-}
-
 /* ----- Contact ----- */
 .contact {
     padding: 3.5rem 0

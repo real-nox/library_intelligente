@@ -1,0 +1,104 @@
+.print-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  max-width: 420px
+}
+
+.print-form label {
+  display: grid;
+  gap: 4px;
+  font-weight: 700
+}
+
+.print-form input,
+.print-form select {
+  padding: 9px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  width: 100%
+}
+
+.print-form button {
+  justify-self: start
+}
+
+#printResult {
+  min-height: 1.5em;
+  font-weight: 700;
+  color: var(--green)
+}
+
+#printResult.bad {
+  color: #B42318
+}
+
+#printResult .code {
+  font-size: 1.6rem;
+  letter-spacing: .15em
+}
+
+.print-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  align-items: start
+}
+
+.print-frame {
+  width: 100%;
+  height: 520px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff
+}
+
+.print-info {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px
+}
+
+.print-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px
+}
+
+.print-options label {
+  display: grid;
+  gap: 4px;
+  font-weight: 700
+}
+
+.print-price {
+  font-size: 1.4rem;
+  font-weight: 800;
+  margin-bottom: 14px
+}
+
+#printStatus {
+  min-height: 1.5em;
+  margin-bottom: 8px;
+  font-weight: 700;
+  color: var(--green)
+}
+
+#printStatus.bad {
+  color: #B42318
+}
+
+#codeForm {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center
+}
+
+#codeForm input {
+  max-width: 200px;
+  text-transform: uppercase;
+  letter-spacing: .15em
+}

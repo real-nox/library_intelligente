@@ -2,15 +2,16 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from data.db import supabase
 
-from routers import books, admin, chat, search, historique
+from routers import books, admin, chat, search, historique,orders
 
 app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["https://libraryintelligente.vercel.app",
-                   "http://localhost:5500", "http://127.0.0.1:5500",
-                   "http://localhost:5000", "http://127.0.0.1:5000"],
+               "http://localhost", "http://127.0.0.1",   # XAMPP (port 80)
+               "http://localhost:5500", "http://127.0.0.1:5500",
+               "http://localhost:5000", "http://127.0.0.1:5000"],
     allow_credentials=True, 
     allow_methods=["GET", "POST", "DELETE", "PUT"],
     allow_headers=["*"],
@@ -21,6 +22,7 @@ app.include_router(chat.router)
 app.include_router(historique.router)
 app.include_router(admin.router)
 app.include_router(search.router)
+app.include_router(orders.router) 
 
 @app.get("/api/")
 async def root():

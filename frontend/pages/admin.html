@@ -27,8 +27,8 @@
         <ul class="navbar-nav gap-2 pt-3 pt-md-0">
           <li class="nav-item"><a class="nav-link" href="niveau1.html">Livres</a></li>
           <li class="nav-item"><a class="nav-link" href="cahiers.html">Papeterie</a></li>
-          <li class="nav-item"><a class="nav-link" href="#imprimer">Imprimer</a></li>
-          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+          <li class="nav-item"><a class="nav-link" href="../index.html#imprimer">Imprimer</a></li>
+          <li class="nav-item"><a class="nav-link" href="../index.html#contact">Contact</a></li>
           <li class="nav-item"><a class="nav-link" href="historique.html">Historique</a></li>
           <li class="nav-item" id="logout" hidden><button class="abtn nav-link" type="button">Se déconnecter</button>
           </li>
@@ -57,7 +57,7 @@
           <h2>Espace administrateur</h2>
         </div>
       </div>
-      <!-- Ajouter un article : les champs sont créés par js/admin.js -->
+      <!-- Tarifs d'impression et de photocopie -->
       <section class="admin-box" id="ratesCard">
         <h2>Tarifs impression et photocopie</h2>
         <p class="hint">Prix en DH par page. Le devis du chatbot utilise ces valeurs dès l'enregistrement.</p>
@@ -97,8 +97,9 @@
               <tr>
                 <th>ID</th>
                 <th>Type</th>
-                <th>Catégorie</th>
-                <th>Matiére</th>
+                <!-- Même ordre que dans admin.js : niveau puis matière -->
+                <th>Niveau</th>
+                <th>Matière / Catégorie</th>
                 <th>Titre</th>
                 <th>Prix</th>
                 <th>Quantité</th>
@@ -117,7 +118,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../js/apiConfig.js"></script>
+  <script src="../js/ui.js"></script>
   <script src="../js/admin.js"></script>
+  <script src="../js/main.js"></script>
 </body>
 
 </html>

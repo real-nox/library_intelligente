@@ -1,6 +1,6 @@
 /* =====================================================
    Librairie Intelligente - site.css (style commun aux pages qui utilisent Bootstrap)
-   À charger APRÈS bootstrap.min.css et style.css, sur : index, niveau1, cahiers.
+   À charger APRÈS bootstrap.min.css et style.css, sur toutes les pages.
    Sommaire : 1 Réglages Bootstrap rétablis | 2 Barre de navigation | 3 Chatbot | 4 Pages catalogue
    ===================================================== */
 
@@ -93,6 +93,11 @@ html {
 }
 
 /* ---------- 3. Chatbot : même bouton soleil, fenêtre adaptée aux petits écrans ---------- */
+/* La fenêtre ne dépasse jamais la hauteur de l'écran */
+.chat {
+    height: min(660px, calc(100vh - 120px))
+}
+
 .sun-btn svg {
     display: block;
     width: 100%;
@@ -208,4 +213,139 @@ html {
 
 #ratesStatus.bad {
     color: #B42318
+}
+
+/* ---------- 7. Boutons communs (.cta), utilisés sur toutes les pages ---------- */
+/* boutons (classe .cta : on évite .btn qui existe déjà dans style.css et Bootstrap) */
+.cta {
+    display: inline-block;
+    padding: 11px 26px;
+    border: 0;
+    border-radius: 99px;
+    background: var(--blue);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer
+}
+
+.cta:hover {
+    filter: brightness(.9);
+    color: #fff
+}
+
+.cta--wa {
+    background: #1FA855
+}
+
+/* ---------- 8. Popups au centre de la page (js/ui.js) ---------- */
+/* margin:auto est nécessaire : style.css met toutes les marges à 0 */
+dialog.li-pop,
+dialog.li-add,
+dialog.li-order {
+    margin: auto;
+    border: 0;
+    border-radius: 18px;
+    padding: 26px;
+    color: var(--ink);
+    box-shadow: 0 20px 60px #0004;
+    width: min(420px, calc(100% - 32px))
+}
+
+dialog::backdrop {
+    background: rgba(35, 43, 61, .55)
+}
+
+.li-pop {
+    text-align: center
+}
+
+.li-pop-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #fff;
+    background: var(--green)
+}
+
+.li-pop-icon.bad {
+    background: #B42318
+}
+
+.li-pop-text {
+    font-size: 1.15rem;
+    font-weight: 700
+}
+
+.li-pop-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 18px
+}
+
+.li-pop-actions>* {
+    flex: 1;
+    text-align: center
+}
+
+.cta.li-green {
+    background: var(--green)
+}
+
+.cta.li-danger {
+    background: #B42318
+}
+
+.cta.li-outline,
+.cta.li-outline:hover {
+    background: #fff;
+    color: var(--blue);
+    border: 1.5px solid var(--blue)
+}
+
+.cta:disabled {
+    background: #9AA5B5;
+    cursor: not-allowed
+}
+
+.li-muted {
+    color: var(--muted);
+    font-size: .92rem
+}
+
+/* ---------- 9. Section « qualités » ---------- */
+.li-qualites {
+    background: var(--blue);
+    color: #fff;
+    text-align: center;
+    padding: 36px 0;
+    margin-top: 48px
+}
+
+.li-qualites-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 28px
+}
+
+.li-qualites svg {
+    width: 42px;
+    height: 42px;
+    color: var(--sun);
+    margin-bottom: 12px
+}
+
+.li-qualites h3 {
+    font-size: 1.1rem;
+    margin-bottom: 8px
+}
+
+.li-qualites p {
+    font-size: .92rem;
+    opacity: .92
 }

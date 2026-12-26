@@ -1,6 +1,7 @@
 import re
 from fastapi import APIRouter, HTTPException, Request
 from data.historiquedb import deleteAllHistorique, deleteHistorique, getHistorique
+from routers.admin import is_logged
 
 SID_RE = re.compile(r"^[0-9a-f]{32}$")
 router = APIRouter(prefix="/api/history")
@@ -17,7 +18,7 @@ def get_sid(request: Request) -> str:
 def history(request: Request, action: str = "list"):
     sid = get_sid(request)
     if action == "list":
-        isAdmin = bool(request.cookies.get("admin_sid", ""))
+        isAdmin =  is_logged(request) 
         return getHistorique(sid, isAdmin)
     if action == "clear":
         return deleteAllHistorique(sid)

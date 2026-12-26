@@ -5,9 +5,10 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 function fmt(text) {
     return String(text).split(/(https?:\/\/[^\s)]+)/g).map(part => {
         if (/^https?:\/\//.test(part)) return '<a href="' + esc(part) + '" target="_blank" rel="noopener">Voir le livre</a>';
-        let h = esc(part);
-        if (term) h = h.replace(new RegExp('(' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '<mark>$1</mark>');
-        return h;
+        if (!term) return esc(part);
+        // On découpe le texte brut sur le terme cherché, puis on échappe chaque morceau
+        const re = new RegExp('(' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+        return part.split(re).map((s, i) => i % 2 ? '<mark>' + esc(s) + '</mark>' : esc(s)).join('');
     }).join('');
 }
 
@@ -41,6 +42,8 @@ async function call(action, body) {
         } : {
             credentials: 'include'
         });
+    // 401 = le visiteur n'a pas encore utilisé le chatbot : historique vide, pas une erreur
+    if (r.status === 401 && action === 'list') return { items: [] };
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
 }
@@ -54,7 +57,7 @@ async function load() {
             : 'Vous voyez uniquement vos propres conversations.';
         render();
     } catch (e) {
-        $('#list').innerHTML = '<div class="empty">Impossible de charger l\'historique. Vérifiez que le serveur PHP est démarré.</div>';
+        $('#list').innerHTML = '<div class="empty">Impossible de charger l\'historique. Réessayez dans un instant.</div>';
     }
 }
 function render() {
@@ -96,10 +99,11 @@ $('#chips').addEventListener('click', e => {
 });
 $('#list').addEventListener('click', async e => {
     const b = e.target.closest('.del'); if (!b) return;
-    try { await callDelete(Number(b.dataset.id)); await load(); } catch (err) { alert('Suppression impossible.'); }
+    if (!await LI.confirmer('Voulez-vous supprimer cet échange ?')) return;
+    try { await callDelete(Number(b.dataset.id)); await load(); LI.popup('Échange supprimé'); } catch (err) { LI.popup('Suppression impossible.', 'bad'); }
 });
 $('#clear').addEventListener('click', async () => {
-    if (!items.length || !confirm("Effacer tout l'historique affiché ?")) return;
-    try { await call('clear', {}); await load(); } catch (err) { alert('Suppression impossible.'); }
+    if (!items.length || !await LI.confirmer("Voulez-vous effacer tout l'historique affiché ?")) return;
+    try { await call('clear', {}); await load(); LI.popup('Historique effacé'); } catch (err) { LI.popup('Suppression impossible.', 'bad'); }
 });
 load();
