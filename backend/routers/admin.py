@@ -167,6 +167,7 @@ def handle(request: Request, action: str, b: dict) -> JSONResponse:
         if fields is None:
             return out({"error": "Champs invalides : vérifiez le titre, le prix et la quantité."}, 422)
         fmt, rows = load_formats()
+        print(fields)
         row = to_db(fields, fmt)
         if action == "add":
             row["id"] = str(b.get("id") or "").strip() or next_id(fields["type"], rows)
@@ -195,6 +196,9 @@ def handle(request: Request, action: str, b: dict) -> JSONResponse:
                         "fields": v["errors"]}, 422)
         save_rates(v["rates"])
         return out({"ok": True, "rates": v["rates"]})
+    if action == "list_orders":
+        rows =  supabase.table("commandes").select().execute().data or []
+        return out([to_api(r) for r in rows])
     if action == "logout":
         end_session(request)
         resp = out({"ok": True})
@@ -218,8 +222,3 @@ async def admin(request: Request, action: str = ""):
     except Exception as e:
         print("admin:", e)
         return out({"error": "Erreur du serveur."}, 500)    
-
-@router.post("/orders")
-async def getListOrders():
-    res =  supabase.table("commandes").select().execute()
-    return res.data
