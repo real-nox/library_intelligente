@@ -165,6 +165,7 @@ def handle(request: Request, action: str, b: dict) -> JSONResponse:
         rows = products.select("id, type, niveau, categorie, titre, description, prix, quantite").order("id").execute().data or []
         return out([to_api(r) for r in rows])
     if action in ("add", "update"):
+        print(b)
         fields = clean(b)
         print(fields)
         if fields is None:
