@@ -128,16 +128,17 @@ def clean(b: dict) -> dict | None:
     typ = b.get("type") or ""
     titre = str(b.get("titre") or "").strip()
     matiere = b.get("matiere") or ""
+    description = b.get("description")
     prix, qte = _number(b.get("prix")), _number(b.get("quantite"))
     niveau = None
     if typ == "livre":
         n = _number(b.get("niveau"))
         niveau = int(n) if n is not None else 0
-    if (not titre or len(titre) > 200 or typ not in ("livre", "papeterie") or matiere not in MATIERES
+    if (not titre or len(titre) > 200 or description or typ not in ("livre", "papeterie") or matiere not in MATIERES
             or prix is None or prix < 0 or qte is None or qte < 0
             or (typ == "livre" and niveau not in NIVEAUX)):
         return None
-    return {"type": typ, "niveau": niveau, "matiere": matiere, "titre": titre, "prix": prix, "quantite": int(qte)}
+    return {"type": typ, "niveau": niveau, "matiere": matiere, "titre": titre, "description": description, "prix": prix, "quantite": int(qte)}
 
 
 def handle(request: Request, action: str, b: dict) -> JSONResponse:
@@ -168,7 +169,7 @@ def handle(request: Request, action: str, b: dict) -> JSONResponse:
         if fields is None:
             return out({"error": "Champs invalides : vérifiez le titre, le prix et la quantité."}, 422)
         fmt, rows = load_formats()
-        print(fields)
+        print(rows)
         row = to_db(fields, fmt)
         if action == "add":
             row["id"] = str(b.get("id") or "").strip() or next_id(fields["type"], rows)
