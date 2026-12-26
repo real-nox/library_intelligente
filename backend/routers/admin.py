@@ -83,7 +83,7 @@ def to_db(f: dict, fmt: dict) -> dict:
     return {"type": fmt["type"].get(f["type"]) or DEFAULT_TYPE[f["type"]],
             "niveau": niveau,
             "categorie": fmt["cat"].get(f["matiere"]) or DEFAULT_CATEGORIE[f["matiere"]],
-            "titre": f["titre"], "prix": f["prix"], "quantite": f["quantite"]}
+            "titre": f["titre"], "description": f["description"], "prix": f["prix"], "quantite": f["quantite"]}
 
 
 def to_api(r: dict) -> dict:
@@ -91,7 +91,7 @@ def to_api(r: dict) -> dict:
     typ = type_code(r.get("type"))
     code = matiere_code(r.get("categorie")) or r.get("categorie")
     return {"id": r["id"], "type": typ, "niveau": (niveau_num(r.get("niveau")) or None) if typ == "livre" else None,
-            "categorie": code, "matiere": code, "titre": r["titre"], "prix": r["prix"], "quantite": r["quantite"]}
+            "categorie": code, "matiere": code, "titre": r["titre"], "description": r["description"], "prix": r["prix"], "quantite": r["quantite"]}
 
 
 def next_id(typ: str, rows: list[dict]) -> str:
@@ -197,7 +197,8 @@ def handle(request: Request, action: str, b: dict) -> JSONResponse:
         save_rates(v["rates"])
         return out({"ok": True, "rates": v["rates"]})
     if action == "list_orders":
-        rows =  supabase.table("commandes").select().execute().data or []
+        rows =  supabase.table("commandes").select("*").order("id").execute().data or []
+        print(rows)
         return out([to_api(r) for r in rows])
     if action == "logout":
         end_session(request)
