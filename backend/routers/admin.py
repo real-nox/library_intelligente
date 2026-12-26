@@ -161,7 +161,7 @@ def handle(request: Request, action: str, b: dict) -> JSONResponse:
 
     products = supabase.table("produits")
     if action == "list":
-        rows = products.select("id, type, niveau, categorie, titre, prix, quantite").order("id").execute().data or []
+        rows = products.select("id, type, niveau, categorie, titre, description, prix, quantite").order("id").execute().data or []
         return out([to_api(r) for r in rows])
     if action in ("add", "update"):
         fields = clean(b)
