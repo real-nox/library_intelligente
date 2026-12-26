@@ -1,0 +1,115 @@
+/* Tableau de bord administrateur : s'ajoute à style.css et site.css */
+[hidden] {
+    display: none !important;
+}
+
+.dash-hero {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.dash-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 1.75rem;
+    font-weight: 800;
+    background: #facc15;
+    color: #0b3c5d;
+}
+
+.dash-who h2 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.dash-date {
+    margin: 0 0 .15rem;
+    font-size: .9rem;
+    opacity: .7;
+    text-transform: capitalize;
+}
+
+.dash-sub {
+    margin: .15rem 0 0;
+    opacity: .75;
+}
+
+.dash-stats {
+    display: flex;
+    gap: 1.75rem;
+    margin: 0;
+}
+
+.dash-stats dt {
+    font-size: .8rem;
+    font-weight: 400;
+    opacity: .65;
+}
+
+.dash-stats dd {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.dash-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: .75rem;
+    margin: 1rem 0;
+}
+
+.dash-tab {
+    display: block;
+    padding: .9rem 1rem;
+    text-align: center;
+    text-decoration: none;
+    font: inherit;
+    font-weight: 700;
+    color: #0b3c5d;
+    background: #fff;
+    border: 2px solid #dcebf7;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.dash-tab:hover {
+    border-color: #facc15;
+}
+
+.dash-tab:focus-visible {
+    outline: 3px solid #0b4a6f;
+    outline-offset: 2px;
+}
+
+.dash-tab[aria-selected="true"] {
+    background: #0b4a6f;
+    border-color: #0b4a6f;
+    color: #fff;
+}
+
+.dash-empty td {
+    padding: 1.5rem 1rem;
+    text-align: center;
+    opacity: .65;
+}
+
+@media (max-width: 767px) {
+    .dash-hero {
+        grid-template-columns: auto 1fr;
+    }
+
+    .dash-stats {
+        grid-column: 1 / -1;
+        flex-wrap: wrap;
+    }
+
+    .dash-tabs {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/site.css">
+  <link rel="stylesheet" href="../css/admin-dash.css">
 </head>
 
 <body class="admin">
@@ -52,62 +53,121 @@
 
     <!-- ===== ADMINISTRATION (visible après connexion) ===== -->
     <div id="app" hidden>
-      <div class="admin-box">
-        <div class="admin-head">
-          <h2>Espace administrateur</h2>
+
+      <!-- Accueil : qui est connecté, quoi de neuf -->
+      <section class="admin-box dash-hero" aria-labelledby="dashTitle">
+        <div class="dash-avatar" id="dashAvatar" aria-hidden="true">A</div>
+        <div class="dash-who">
+          <p class="dash-date" id="dashDate"></p>
+          <h2 id="dashTitle">Bonjour, <span id="dashUser">administrateur</span></h2>
+          <p class="dash-sub">Espace administrateur de la Librairie Intelligente</p>
         </div>
+        <dl class="dash-stats">
+          <div>
+            <dt>Articles</dt>
+            <dd id="statArticles">–</dd>
+          </div>
+          <div>
+            <dt>Rôle</dt>
+            <dd>Administrateur</dd>
+          </div>
+          <div>
+            <dt>Connecté à</dt>
+            <dd id="statSince">–</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- Les 4 boutons -->
+      <nav class="dash-tabs" role="tablist" aria-label="Sections de l'administration">
+        <button class="dash-tab" type="button" role="tab" data-tab="articles" aria-selected="true">Articles</button>
+        <button class="dash-tab" type="button" role="tab" data-tab="commandes" aria-selected="false">Commandes</button>
+        <a class="dash-tab" href="impression.html">Impressions</a>
+        <button class="dash-tab" type="button" role="tab" data-tab="tarifs" aria-selected="false">Tarifs</button>
+      </nav>
+
+      <!-- 1. ARTICLES : voir, ajouter, modifier -->
+      <div class="dash-panel" id="tab-articles" role="tabpanel">
+        <section class="admin-box">
+          <h2>Ajouter un article</h2>
+          <div class="add-row" id="addFields"></div>
+          <button id="addBtn" class="abtn ok" type="button">Ajouter</button>
+        </section>
+
+        <section class="admin-box">
+          <div class="admin-head">
+            <h2>Voir les articles</h2>
+          </div>
+
+          <p id="status" role="status"></p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Type</th>
+                  <th>Niveau</th>
+                  <th>Matière / Catégorie</th>
+                  <th>Titre</th>
+                  <th>Prix</th>
+                  <th>Quantité</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </section>
       </div>
-      <section class="admin-box" id="ratesCard">
-        <h2>Tarifs impression et photocopie</h2>
-        <p class="hint">Prix en DH par page. Le devis du chatbot utilise ces valeurs dès l'enregistrement.</p>
-        <p id="ratesStatus" role="status"></p>
-        <div class="add-row rates-row">
-          <label>Impression noir et blanc (DH/page) <input id="rate_print_bw" type="number" min="0" step="any"
-              inputmode="decimal"></label>
-          <label>Impression couleur (DH/page) <input id="rate_print_color" type="number" min="0" step="any"
-              inputmode="decimal"></label>
-          <label>Photocopie noir et blanc (DH/page) <input id="rate_copy_bw" type="number" min="0" step="any"
-              inputmode="decimal"></label>
-          <label>Photocopie couleur (DH/page) <input id="rate_copy_color" type="number" min="0" step="any"
-              inputmode="decimal"></label>
-          <label>Remise recto-verso (%) <input id="rate_duplex_discount_pct" type="number" min="0" max="100" step="any"
-              inputmode="decimal"></label>
-        </div>
-        <button id="saveRates" class="abtn ok" type="button">Enregistrer les tarifs</button>
-      </section>
 
-      <!-- Ajouter un article : les champs sont créés par js/admin.js -->
-      <section class="admin-box">
-        <h2>Ajouter un article</h2>
-        <div class="add-row" id="addFields"></div>
-        <button id="addBtn" class="abtn ok" type="button">Ajouter</button>
-      </section>
+      <!-- 2. COMMANDES -->
+      <div class="dash-panel" id="tab-commandes" role="tabpanel" hidden>
+        <section class="admin-box">
+          <h2>Commandes</h2>
+          <p id="ordersStatus" role="status"></p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>N°</th>
+                  <th>Client</th>
+                  <th>Date</th>
+                  <th>Total</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ordersRows">
+                <tr class="dash-empty">
+                  <td colspan="6">Aucune commande à afficher pour le moment.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
 
-      <!-- Voir les articles : le tableau est rempli par js/admin.js -->
-      <section class="admin-box">
-        <div class="admin-head">
-          <h2>Voir les articles</h2>
-        </div>
-
-        <p id="status" role="status"></p>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Type</th>
-                <th>Niveau</th>
-                <th>Matière / Catégorie</th>
-                <th>Titre</th>
-                <th>Prix</th>
-                <th>Quantité</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="rows"></tbody>
-          </table>
-        </div>
-      </section>
+      <!-- 4. TARIFS (impression et photocopie) -->
+      <div class="dash-panel" id="tab-tarifs" role="tabpanel" hidden>
+        <section class="admin-box" id="ratesCard">
+          <h2>Tarifs impression et photocopie</h2>
+          <p class="hint">Prix en DH par page. Le devis du chatbot utilise ces valeurs dès l'enregistrement.</p>
+          <p id="ratesStatus" role="status"></p>
+          <div class="add-row rates-row">
+            <label>Impression noir et blanc (DH/page) <input id="rate_print_bw" type="number" min="0" step="any"
+                inputmode="decimal"></label>
+            <label>Impression couleur (DH/page) <input id="rate_print_color" type="number" min="0" step="any"
+                inputmode="decimal"></label>
+            <label>Photocopie noir et blanc (DH/page) <input id="rate_copy_bw" type="number" min="0" step="any"
+                inputmode="decimal"></label>
+            <label>Photocopie couleur (DH/page) <input id="rate_copy_color" type="number" min="0" step="any"
+                inputmode="decimal"></label>
+            <label>Remise recto-verso (%) <input id="rate_duplex_discount_pct" type="number" min="0" max="100"
+                step="any" inputmode="decimal"></label>
+          </div>
+          <button id="saveRates" class="abtn ok" type="button">Enregistrer les tarifs</button>
+        </section>
+      </div>
 
     </div>
   </main>
@@ -118,6 +178,7 @@
   <script src="../js/apiConfig.js"></script>
   <script src="../js/ui.js"></script>
   <script src="../js/admin.js"></script>
+  <script src="../js/admin-dash.js"></script>
   <script src="../js/main.js"></script>
 </body>
 

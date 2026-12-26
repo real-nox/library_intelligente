@@ -1,4 +1,4 @@
-const APIS = {
+let APIS = {
     API_ADMIN: "/api/admin",
     API_BOOKS: "/api/books",
     API_CHAT: "/api/chat",
@@ -9,16 +9,17 @@ const APIS = {
     API_ADMIN_PRINT: "/api/admin/print",
 };
 
-let testing = false
+let testing = true
 
 if (testing) {
     APIS = {
-        API_ADMIN: "http://localhost:8000/admin",
-        API_BOOKS: "http://localhost:8000/books",
-        API_CHAT: "http://localhost:8000/chat",
-        API_SEARCH: "http://localhost:8000/search",
-        API_HISTORY: "http://localhost:8000/history",
-        API_PRINT: "http://localhost:8000/print",
-        API_ADMIN_PRINT: "http://localhost:8000/admin/print"
+        API_ADMIN: "http://localhost:8000/api/admin",
+        API_BOOKS: "http://localhost:8000/api/books",
+        API_CHAT: "http://localhost:8000/api/chat",
+        API_SEARCH: "http://localhost:8000/api/search",
+        API_ORDERS: "http://localhost:8000/api/orders",
+        API_HISTORY: "http://localhost:8000/api/history",
+        API_PRINT: "http://localhost:8000/api/print",
+        API_ADMIN_PRINT: "http://localhost:8000/api/admin/print"
     }
 }
