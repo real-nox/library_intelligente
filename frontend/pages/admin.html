@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/site.css">
+  <link rel="stylesheet" href="../css/print.css">
   <link rel="stylesheet" href="../css/admin-dash.css">
 </head>
 
@@ -82,7 +83,7 @@
       <nav class="dash-tabs" role="tablist" aria-label="Sections de l'administration">
         <button class="dash-tab" type="button" role="tab" data-tab="articles" aria-selected="true">Articles</button>
         <button class="dash-tab" type="button" role="tab" data-tab="commandes" aria-selected="false">Commandes</button>
-        <a class="dash-tab" href="impression.html">Impressions</a>
+        <button class="dash-tab" type="button" role="tab" data-tab="impressions" aria-selected="false">Impressions</button>
         <button class="dash-tab" type="button" role="tab" data-tab="tarifs" aria-selected="false">Tarifs</button>
       </nav>
 
@@ -147,6 +148,51 @@
         </section>
       </div>
 
+      <!-- 3. IMPRESSIONS (contenu de la page d'impression, sans son en-tête, son pied de page ni ses doublons d'id) -->
+      <div class="dash-panel" id="tab-impressions" role="tabpanel" hidden>
+        <section class="admin-box">
+          <h2>Impression automatique</h2>
+          <form id="codeForm">
+            <label for="codeInput" class="visually-hidden">Code d'impression</label>
+            <input id="codeInput" maxlength="6" placeholder="Code" autocomplete="off" required>
+            <button class="abtn ok" type="submit">Rechercher</button>
+          </form>
+          <p id="printStatus" role="status"></p>
+        </section>
+
+        <section id="job" class="admin-box" hidden>
+          <h2>Document <span id="jobCode"></span></h2>
+          <div class="print-grid">
+            <div>
+              <div class="print-info">
+                <div>Fichier : <strong id="jobFile"></strong></div>
+                <div>Pages du document : <strong id="jobTotal"></strong></div>
+                <div>Statut : <strong id="jobState"></strong></div>
+                <div>Expire le : <strong id="jobExpires"></strong></div>
+                <div id="jobError" class="err" hidden></div>
+              </div>
+              <div class="print-options">
+                <label>Copies <input id="optCopies" type="number" min="1" max="20" step="1"></label>
+                <label>Pages <input id="optPages" placeholder="Toutes (ex. 1-3,5)"></label>
+                <label>Couleur
+                  <select id="optColor">
+                    <option value="false">Noir et blanc</option>
+                    <option value="true">Couleur</option>
+                  </select>
+                </label>
+              </div>
+              <div class="print-price">Prix : <span id="jobPrice"></span> <small id="jobPages"></small></div>
+              <div id="actions">
+                <button id="printBtn" class="abtn ok" type="button">Imprimer</button>
+                <button id="rejectBtn" class="abtn danger" type="button">Refuser</button>
+                <a id="downloadLink" class="abtn" href="#" hidden>Télécharger le PDF</a>
+              </div>
+            </div>
+            <iframe id="jobPreview" class="print-frame" title="Aperçu du PDF" hidden></iframe>
+          </div>
+        </section>
+      </div>
+
       <!-- 4. TARIFS (impression et photocopie) -->
       <div class="dash-panel" id="tab-tarifs" role="tabpanel" hidden>
         <section class="admin-box" id="ratesCard">
@@ -178,6 +224,7 @@
   <script src="../js/apiConfig.js"></script>
   <script src="../js/ui.js"></script>
   <script src="../js/admin.js"></script>
+  <script src="../js/admin-print.js"></script>
   <script src="../js/admin-dash.js"></script>
   <script src="../js/main.js"></script>
 </body>
