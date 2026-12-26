@@ -134,7 +134,7 @@ def clean(b: dict) -> dict | None:
     if typ == "livre":
         n = _number(b.get("niveau"))
         niveau = int(n) if n is not None else 0
-    if (not titre or len(titre) > 200 or description or typ not in ("livre", "papeterie") or matiere not in MATIERES
+    if (not titre or len(titre) > 200 or not description or typ not in ("livre", "papeterie") or matiere not in MATIERES
             or prix is None or prix < 0 or qte is None or qte < 0
             or (typ == "livre" and niveau not in NIVEAUX)):
         return None
