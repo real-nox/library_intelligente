@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administration | Avis du chatbot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/site.css">
+    <link rel="stylesheet" href="/css/feedback.css">
+</head>
+<body>
+    <main class="avis-liste">
+        <h1>Avis du chatbot</h1>
+        <form id="acces" class="d-flex gap-2 flex-wrap">
+            <input id="cle" type="password" class="form-control w-auto" placeholder="Clé admin" aria-label="Clé admin" required>
+            <button class="avis-envoyer">Afficher les avis</button>
+            <select id="filtre" class="form-select w-auto" aria-label="Filtrer">
+                <option value="">Tous les avis</option>
+                <option value="true">Utiles</option>
+                <option value="false">Non utiles</option>
+            </select>
+        </form>
+        <p id="bilan" role="status"></p>
+        <div id="liste"></div>
+    </main>
+    <script>
+        const $ = id => document.getElementById(id);
+        let avis = [];
+        function ajouter(parent, tag, texte) {
+            const e = document.createElement(tag);
+            e.textContent = texte;
+            parent.append(e);
+            return e;
+        }
+        function afficher() {
+            $('liste').replaceChildren();
+            const utiles = avis.filter(a => a.utile).length;
+            $('bilan').textContent = `${avis.length} avis : ${utiles} utiles, ${avis.length - utiles} non utiles`;
+            for (const a of avis.filter(a => !$('filtre').value || String(a.utile) === $('filtre').value)) {
+                const bloc = ajouter($('liste'), 'article', '');
+                ajouter(bloc, 'strong', a.question);
+                ajouter(bloc, 'p', a.reponse);
+                ajouter(bloc, 'p', (a.utile ? '👍 Utile' : '👎 Non utile') + ', le ' + new Date(a.modifie_le).toLocaleString('fr-FR'));
+                if (a.commentaire) ajouter(bloc, 'p', 'Commentaire : ' + a.commentaire);
+                ajouter(bloc, 'p', `Conversation ${a.conversation_id || 'inconnue'}, visiteur ${a.visiteur_id}`).className = 'small text-secondary';
+            }
+        }
+        $('filtre').onchange = afficher;
+        $('acces').onsubmit = async e => {
+            e.preventDefault();
+            try {
+                const r = await fetch('/api/admin/avis', { headers: { 'X-Cle-Admin': $('cle').value } });
+                if (!r.ok) throw new Error(r.status);
+                avis = await r.json();
+                afficher();
+            } catch (err) {
+                avis = [];
+                $('liste').replaceChildren();
+                $('bilan').textContent = err.message === '401' ? 'Clé incorrecte.' : 'Chargement impossible. Réessayez.';
+            }
+        };
+    </script>
+</body>
+</html>
