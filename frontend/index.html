@@ -11,7 +11,8 @@
     <link rel="stylesheet" href="./css/style.css">
     <link rel="stylesheet" href="./css/site.css">
     <link rel="stylesheet" href="./css/index.css">
-    <link rel="stylesheet" href="./css/cart.css">
+        <link rel="stylesheet" href="./css/cart.css">
+    <link rel="stylesheet" href="./css/print.css">
 </head>
 
 <body>
@@ -131,6 +132,19 @@
                         <p>Imprimez vos documents ou photocopiez vos feuilles, en noir et blanc ou en couleur, en recto
                             ou recto-verso. Demandez le prix à l’assistant avant de vous déplacer.</p>
                         <button class="cta" type="button" id="askBot">Demander un prix</button>
+                        <form class="print-form" id="printForm">
+                            <label>Votre PDF <input id="printFile" type="file" accept="application/pdf,.pdf" required></label>
+                            <label>Copies <input id="printCopies" type="number" min="1" max="20" step="1" value="1" required></label>
+                            <label>Pages (toutes si vide) <input id="printPages" placeholder="ex. 1-3,5"></label>
+                            <label>Couleur
+                                <select id="printColor">
+                                    <option value="false">Noir et blanc</option>
+                                    <option value="true">Couleur</option>
+                                </select>
+                            </label>
+                            <button class="cta" type="submit">Envoyer mon PDF</button>
+                            <p id="printResult" role="status"></p>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -148,15 +162,15 @@
         </section>
     </main>
 
-  <div data-qualites></div>
+      <div data-qualites></div>
 
-  <footer class="footer">&copy; Librairie Intelligente. Tous droits réservés.</footer>
+    <footer class="footer">&copy; Librairie Intelligente. Tous droits réservés.</footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="./js/apiConfig.js"></script>
   <script src="./js/ui.js"></script>
-    <script src="./js/cart.js"></script>
-    <script src="./js/main.js"></script>
+    <script src="./js/cart.js"></script>    <script src="./js/main.js"></script>
+    <script src="./js/print.js"></script>
     <script>
         document.querySelectorAll('#menu .nav-link').forEach(function (a) {
             a.addEventListener('click', function () {
