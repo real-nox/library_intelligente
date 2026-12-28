@@ -31,6 +31,15 @@
   margin: 0
 }
 
+textarea {
+    padding: 9px 10px;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    width: 100%;
+    min-width: 90px;
+}
+
 body {
   font-family: 'Figtree', system-ui, sans-serif;
   background: var(--bg);

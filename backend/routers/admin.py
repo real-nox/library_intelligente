@@ -90,7 +90,6 @@ def to_api(r: dict) -> dict:
     """Ligne de la table -> ce que admin.js attend."""
     typ = type_code(r.get("type"))
     code = matiere_code(r.get("categorie")) or r.get("categorie")
-    print("r = ", r)
     return {"id": r["id"], "type": typ, "niveau": (niveau_num(r.get("niveau")) or None) if typ == "livre" else None,
             "categorie": code, "matiere": code, "titre": r["titre"], "description": r["description"], "prix": r["prix"], "quantite": r["quantite"]}
 
@@ -165,13 +164,10 @@ def handle(request: Request, action: str, b: dict) -> JSONResponse:
         rows = products.select("id, type, niveau, categorie, titre, description, prix, quantite").order("id").execute().data or []
         return out([to_api(r) for r in rows])
     if action in ("add", "update"):
-        print(b)
         fields = clean(b)
-        print(fields)
         if fields is None:
             return out({"error": "Champs invalides : vérifiez le titre, le prix et la quantité."}, 422)
         fmt, rows = load_formats()
-        print(rows)
         row = to_db(fields, fmt)
         if action == "add":
             row["id"] = str(b.get("id") or "").strip() or next_id(fields["type"], rows)
@@ -202,7 +198,6 @@ def handle(request: Request, action: str, b: dict) -> JSONResponse:
         return out({"ok": True, "rates": v["rates"]})
     if action == "list_orders":
         rows =  supabase.table("commandes").select("*").order("id").execute().data or []
-        print(rows)
         return out([r for r in rows])
     if action == "logout":
         end_session(request)
@@ -225,5 +220,4 @@ async def admin(request: Request, action: str = ""):
     try:
         return await run_in_threadpool(handle, request, action, b)
     except Exception as e:
-        print("admin:", e)
         return out({"error": "Erreur du serveur."}, 500)    
