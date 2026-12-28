@@ -9,7 +9,6 @@ let APIS = {
     API_ADMIN_PRINT: "/api/admin/print",
     API_ADMIN_ORDERS: "/api/admin/orders",
     API_PRINT_CONFIG: "/api/print/config",
-    API_FEEDBACK: "/api/feedback"
 };
 
 let testing = false
