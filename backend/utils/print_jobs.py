@@ -1,4 +1,3 @@
-import os
 import re
 import secrets
 import time
@@ -7,9 +6,8 @@ from decimal import ROUND_HALF_UP, Decimal
 from io import BytesIO
 
 from pypdf import PdfReader
-from supabase import create_client
 
-from data.db import SUPABASE_URL, supabase
+from data.db import supabase
 from utils.data import get_rates
 
 BUCKET = "print-files"
@@ -24,9 +22,7 @@ RANGE_RE = re.compile(r"^\d{1,3}(-\d{1,3})?(,\d{1,3}(-\d{1,3})?)*$")
 
 _last_cleanup = 0.0
 
-# Clé secrète (serveur uniquement) : permet de garder la table et le bucket fermés au public.
-_secret = os.getenv("SUPABASE_PUBLISHABLE_KEY")
-print_db = create_client(SUPABASE_URL, _secret) if _secret else supabase
+print_db = supabase
 
 
 class PrintError(Exception):
