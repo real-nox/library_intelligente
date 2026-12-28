@@ -15,7 +15,9 @@
     const r = await fetch(target, {
       method, credentials: 'include',
       headers: data ? { 'Content-Type': 'application/json' } : {},
-      body: data ? JSON.stringify(data) : undefined
+      body: data ? JSON.stringify(data) : undefined,
+      credentials: 'include'
+
     });
     const j = await r.json().catch(() => ({ error: 'Réponse invalide du serveur' }));
     if (r.status === 401 && window.showLogin) window.showLogin();
@@ -38,8 +40,8 @@
       open.type = 'button'; open.className = 'abtn'; open.textContent = 'Détails';
       open.onclick = () => { render(j); $('job').scrollIntoView({ behavior: 'smooth' }); };
       [j.code, j.file_name, new Date(j.created_at).toLocaleString('fr-FR'),
-        j.page_range ? j.page_range + ' / ' + j.pages_total : String(j.pages_total), String(j.copies),
-        j.color ? 'Couleur' : 'N&B', money(j.price), badge, open].forEach(v => cell(tr, v));
+      j.page_range ? j.page_range + ' / ' + j.pages_total : String(j.pages_total), String(j.copies),
+      j.color ? 'Couleur' : 'N&B', money(j.price), badge, open].forEach(v => cell(tr, v));
     });
     if (!rows.length) { const td = $('printRows').insertRow().insertCell(); td.colSpan = 9; td.textContent = 'Aucune demande.'; }
   }
