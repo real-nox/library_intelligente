@@ -51,7 +51,11 @@ async function loadBooks() {
 function makeCard(b) {
   console.log(b);
   
-  return Cart.productCard(b, Object.keys(NOMS).find((c) => memeCategorie(b.matiere_nom, c)));
+  return Cart.productCard(b, Object.keys(NOMS).find((c) => {
+    console.log(b.matiere, c);
+    
+    return memeCategorie(b.matiere, c)
+   }));
 }
 
 function render() {
