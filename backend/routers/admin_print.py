@@ -1,11 +1,10 @@
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, StrictBool, StrictInt, StrictStr
 
-from routers.admin import is_logged
-from utils.print_jobs import (PrintError, cleanup_expired, find_job, is_expired, job_out, jobs, printer_config,
+from utils.print_jobs import (PrintError, find_job, is_expired, job_out, jobs, printer_config,
                               quote, read_file, remove_file, save_printer)
 
 router = APIRouter(prefix="/api/admin/print")
@@ -36,19 +35,6 @@ def get_job(code: str) -> dict:
     return row
 
 
-def guard(request: Request, work):
-    try:
-        if not is_logged(request):
-            return out({"error": "Connexion requise."}, 401)
-        cleanup_expired()
-        return work()
-    except PrintError as e:
-        return out({"error": e.message}, e.status)
-    except Exception as e:
-        print("admin print:", e)
-        return out({"error": "Erreur du serveur."}, 500)
-
-
 def printer_out() -> dict:
     c = printer_config()
     seen = c.get("seen_at")
@@ -58,37 +44,37 @@ def printer_out() -> dict:
 
 
 @router.get("")
-def list_jobs(request: Request):
+def list_jobs():
     def work():
         rows = jobs().select("*").order("created_at", desc=True).limit(100).execute().data or []
         return out({"jobs": [job_out(r) for r in rows]})
-    return guard(request, work)
+    return work()
 
 
 # Déclarées avant "/{code}" pour que "printer" ne soit pas pris pour un code.
 @router.get("/printer")
-def get_printer(request: Request):
-    return guard(request, lambda: out(printer_out()))
+def get_printer():
+    return lambda: out(printer_out())
 
 
 @router.put("/printer")
-def put_printer(body: PrinterIn, request: Request):
+def put_printer(body: PrinterIn, ):
     def work():
         name = body.name.strip()
         if not name or len(name) > 120 or '"' in name:
             raise PrintError("Nom d'imprimante invalide.")
         save_printer({"name": name, "duplex": body.duplex})
         return out(printer_out())
-    return guard(request, work)
+    return work()
 
 
 @router.get("/{code}")
-def show(code: str, request: Request):
-    return guard(request, lambda: out(job_out(get_job(code))))
+def show(code: str, ):
+    return lambda: out(job_out(get_job(code)))
 
 
 @router.get("/{code}/file")
-def pdf(code: str, request: Request, download: int = 0):
+def pdf(code: str, download: int = 0):
     def work():
         row = get_job(code)
         content = read_file(row)
@@ -97,20 +83,20 @@ def pdf(code: str, request: Request, download: int = 0):
             "Content-Disposition": f'{disposition}; filename="{row["code"]}.pdf"',
             "X-Content-Type-Options": "nosniff",
         })
-    return guard(request, work)
+    return work()
 
 
 @router.post("/{code}/quote")
-def price(code: str, body: OptionsIn, request: Request):
+def price(code: str, body: OptionsIn, ):
     def work():
         row = get_job(code)
         q = quote(row["pages_total"], body.pages, body.copies, body.color, body.duplex)
         return out({"pages": q["pages"], "price": q["price"]})
-    return guard(request, work)
+    return work()
 
 
 @router.post("/{code}/release")
-def release(code: str, body: OptionsIn, request: Request):
+def release(code: str, body: OptionsIn, ):
     def work():
         row = get_job(code)
         if row["status"] != "pending":
@@ -122,11 +108,11 @@ def release(code: str, body: OptionsIn, request: Request):
         if not updated:
             raise PrintError("Ce travail a déjà été traité.", 409)
         return out(job_out(updated[0]))
-    return guard(request, work)
+    return work()
 
 
 @router.post("/{code}/reject")
-def reject(code: str, request: Request):
+def reject(code: str, ):
     def work():
         row = get_job(code)
         if row["status"] != "pending":
@@ -136,11 +122,11 @@ def reject(code: str, request: Request):
             raise PrintError("Ce travail a déjà été traité.", 409)
         remove_file(row)
         return out({"ok": True})
-    return guard(request, work)
+    return work()
 
 
 @router.post("/{code}/retry")
-def retry(code: str, request: Request):
+def retry(code: str, ):
     """Reprise contrôlée, décidée par l'admin, d'un travail en échec ou bloqué."""
     def work():
         row = get_job(code)
@@ -151,4 +137,4 @@ def retry(code: str, request: Request):
         if not updated:
             raise PrintError("Le statut a changé, actualisez.", 409)
         return out(job_out(updated[0]))
-    return guard(request, work)
+    return work()
