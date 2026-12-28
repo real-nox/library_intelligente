@@ -155,17 +155,37 @@
       <!-- 3. IMPRESSIONS (contenu de la page d'impression, sans son en-tête, son pied de page ni ses doublons d'id) -->
       <div class="dash-panel" id="tab-impressions" role="tabpanel" hidden>
         <section class="admin-box">
-          <h2>Impression automatique</h2>
-          <form id="codeForm">
-            <label for="codeInput" class="visually-hidden">Code d'impression</label>
-            <input id="codeInput" maxlength="6" placeholder="Code" autocomplete="off" required>
-            <button class="abtn ok" type="submit">Rechercher</button>
+          <h2>Configuration de l'imprimante</h2>
+          <p>Imprimante configurée : <strong id="printerName">aucune</strong></p>
+          <p id="agentState"></p>
+          <button class="abtn" type="button" id="detectBtn">Ajouter une imprimante</button>
+          <div id="printerForm" hidden>
+            <div class="print-options">
+              <label>Imprimantes détectées <select id="printerList"></select></label>
+              <label>Nom de l'imprimante <input id="printerInput" maxlength="120"></label>
+              <label><span><input id="printerDuplex" type="checkbox"> Gère le recto-verso</span></label>
+            </div>
+            <button class="abtn ok" type="button" id="printerSave">Enregistrer</button>
+          </div>
+          <p id="printerStatus" role="status"></p>
+        </section>
+
+        <section class="admin-box">
+          <h2>Demandes d'impression</h2>
+          <form id="codeForm" class="print-bar">
+            <input id="codeInput" maxlength="6" placeholder="Rechercher par code" aria-label="Code d'impression" autocomplete="off">
+            <select id="stateFilter" aria-label="Filtrer par statut"><option value="">Tous les statuts</option><option value="pending">En attente</option></select>
+            <button class="abtn" type="button" id="reloadBtn">Actualiser</button>
           </form>
           <p id="printStatus" role="status"></p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Code</th><th>Fichier</th><th>Date</th><th>Pages</th><th>Copies</th><th>Couleur</th><th>Prix</th><th>Statut</th><th></th></tr></thead>
+            <tbody id="printRows"></tbody>
+          </table></div>
         </section>
 
         <section id="job" class="admin-box" hidden>
-          <h2>Document <span id="jobCode"></span></h2>
+          <h2>Demande <span id="jobCode"></span></h2>
           <div class="print-grid">
             <div>
               <div class="print-info">
@@ -178,17 +198,14 @@
               <div class="print-options">
                 <label>Copies <input id="optCopies" type="number" min="1" max="20" step="1"></label>
                 <label>Pages <input id="optPages" placeholder="Toutes (ex. 1-3,5)"></label>
-                <label>Couleur
-                  <select id="optColor">
-                    <option value="false">Noir et blanc</option>
-                    <option value="true">Couleur</option>
-                  </select>
-                </label>
+                <label>Couleur <select id="optColor"><option value="false">Noir et blanc</option><option value="true">Couleur</option></select></label>
+                <label><span><input id="optDuplex" type="checkbox"> Recto-verso</span></label>
               </div>
-              <div class="print-price">Prix : <span id="jobPrice"></span> <small id="jobPages"></small></div>
+              <div class="print-price">Prix : <span id="jobPrice"></span></div>
               <div id="actions">
                 <button id="printBtn" class="abtn ok" type="button">Imprimer</button>
                 <button id="rejectBtn" class="abtn danger" type="button">Refuser</button>
+                <button id="retryBtn" class="abtn" type="button" hidden>Relancer</button>
                 <a id="downloadLink" class="abtn" href="#" hidden>Télécharger le PDF</a>
               </div>
             </div>

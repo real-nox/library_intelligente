@@ -1,3 +1,4 @@
+import os
 import re
 import secrets
 import time
@@ -6,8 +7,9 @@ from decimal import ROUND_HALF_UP, Decimal
 from io import BytesIO
 
 from pypdf import PdfReader
+from supabase import create_client
 
-from data.db import supabase
+from data.db import SUPABASE_URL, supabase
 from utils.data import get_rates
 
 BUCKET = "print-files"
@@ -22,6 +24,10 @@ RANGE_RE = re.compile(r"^\d{1,3}(-\d{1,3})?(,\d{1,3}(-\d{1,3})?)*$")
 
 _last_cleanup = 0.0
 
+# Clé secrète (serveur uniquement) : permet de garder la table et le bucket fermés au public.
+_secret = os.getenv("SUPABASE_PUBLISHABLE_KEY")
+print_db = create_client(SUPABASE_URL, _secret) if _secret else supabase
+
 
 class PrintError(Exception):
     def __init__(self, message: str, status: int = 422):
@@ -31,11 +37,11 @@ class PrintError(Exception):
 
 
 def jobs():
-    return supabase.table("print_jobs")
+    return print_db.table("print_jobs")
 
 
 def storage():
-    return supabase.storage.from_(BUCKET)
+    return print_db.storage.from_(BUCKET)
 
 
 def read_pdf(content: bytes) -> int:
@@ -101,7 +107,16 @@ def parse_pages(value, total: int) -> tuple[str | None, int]:
     return text, len(selected)
 
 
-def quote(total: int, pages, copies, color) -> dict:
+def printer_config() -> dict:
+    rows = print_db.table("printer_config").select("*").eq("id", 1).limit(1).execute().data or []
+    return rows[0] if rows else {"name": None, "duplex": False, "detected": [], "seen_at": None}
+
+
+def save_printer(changes: dict) -> None:
+    print_db.table("printer_config").upsert({"id": 1, **changes}, on_conflict="id").execute()
+
+
+def quote(total: int, pages, copies, color, duplex=False) -> dict:
     page_range, count = parse_pages(pages, total)
     n = parse_copies(copies)
     is_color = parse_color(color)
@@ -109,8 +124,14 @@ def quote(total: int, pages, copies, color) -> dict:
     if not rates:
         raise PrintError("Tarifs d'impression indisponibles.", 503)
     unit = Decimal(str(rates["print_color" if is_color else "print_bw"]))
-    price = (unit * count * n).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    return {"page_range": page_range, "pages": count, "copies": n, "color": is_color, "price": float(price)}
+    is_duplex = str(duplex).strip().lower() == "true"
+    if is_duplex and not printer_config()["duplex"]:
+        raise PrintError("Le recto-verso n'est pas disponible sur l'imprimante.")
+    total_price = unit * count * n
+    if is_duplex and count > 1:
+        total_price *= 1 - Decimal(str(rates["duplex_discount_pct"])) / 100
+    price = total_price.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return {"page_range": page_range, "pages": count, "copies": n, "color": is_color, "duplex": is_duplex, "price": float(price)}
 
 
 def clean_name(name: str | None) -> str:
@@ -157,7 +178,7 @@ def create_job(content: bytes, file_name: str, total: int, q: dict, ip: str) -> 
         row = {
             "code": code, "status": "pending", "file_name": clean_name(file_name), "file_path": path,
             "file_size": len(content), "pages_total": total, "page_range": q["page_range"],
-            "copies": q["copies"], "color": q["color"], "price": q["price"], "client_ip": ip,
+            "copies": q["copies"], "color": q["color"], "duplex": q["duplex"], "price": q["price"], "client_ip": ip,
             "created_at": now.isoformat(), "expires_at": (now + CODE_TTL).isoformat(),
         }
         try:
@@ -168,7 +189,9 @@ def create_job(content: bytes, file_name: str, total: int, q: dict, ip: str) -> 
                 storage().remove([path])
             except Exception:
                 pass
-            continue
+            if "duplicate" in str(e).lower():
+                continue
+            raise PrintError("Enregistrement de la demande impossible.", 500)
         return row
     raise PrintError("Impossible de générer un code, réessayez.", 503)
 
@@ -177,7 +200,7 @@ def job_out(row: dict) -> dict:
     return {
         "code": row["code"], "status": row["status"], "file_name": row["file_name"],
         "pages_total": row["pages_total"], "page_range": row["page_range"], "copies": row["copies"],
-        "color": row["color"], "price": float(row["price"]), "created_at": row["created_at"],
+        "color": row["color"], "duplex": bool(row.get("duplex")), "price": float(row["price"]), "created_at": row["created_at"],
         "expires_at": row["expires_at"], "has_file": bool(row.get("file_path")), "error": row.get("error"),
     }
 
