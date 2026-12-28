@@ -7,7 +7,8 @@ let APIS = {
     API_ORDERS: "/api/orders",
     API_PRINT: "/api/print",
     API_ADMIN_PRINT: "/api/admin/print",
-    API_ADMIN_ORDERS: "/api/admin/orders"
+    API_ADMIN_ORDERS: "/api/admin/orders",
+    API_PRINT_CONFIG: "/api/print/config"
 };
 
 let testing = false

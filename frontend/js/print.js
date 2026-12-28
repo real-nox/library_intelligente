@@ -111,7 +111,7 @@
     modal.showModal();
     say('');
     try {
-      const r = await fetch(APIS.API_PRINT + '/config');
+      const r = await fetch(APIS.API_PRINT_CONFIG);
       if (!r.ok) throw new Error();
       config = await r.json();
     } catch (e) { config = null; }
