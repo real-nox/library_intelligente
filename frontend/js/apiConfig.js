@@ -24,3 +24,6 @@ if (testing) {
         API_ADMIN_PRINT: "http://localhost:8000/api/admin/print"
     }
 }
+
+APIS.API_PRINT_UPLOAD = location.hostname === "libraryintelligente.vercel.app"
+    ? "https://library-intelligente.fastapicloud.dev/api/print" : APIS.API_PRINT;
