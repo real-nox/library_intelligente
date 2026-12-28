@@ -3,6 +3,8 @@
     { "source": "/admin/print", "destination": "/pages/admin-print.html" },
     { "source": "/api/admin/print/:path*", "destination": "https://library-intelligente.fastapicloud.dev/api/admin/print/:path*" },
     { "source": "/api/admin", "destination": "https://library-intelligente.fastapicloud.dev/api/admin" },
+    { "source": "/api/admin/print", "destination": "https://library-intelligente.fastapicloud.dev/api/admin/print" },
+
    
     { "source": "/api/print", "destination": "https://library-intelligente.fastapicloud.dev/api/print" },
     { "source": "/api/print/config", "destination": "https://library-intelligente.fastapicloud.dev/api/print/config" },
