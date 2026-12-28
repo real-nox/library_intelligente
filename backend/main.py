@@ -2,7 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from data.db import supabase
 
-from routers import books, admin, chat, search, historique, admin_print, print_jobs, orders, feedback 
+from routers import books, admin, chat, search, historique, admin_print, print_jobs, orders, feedback   
 
 app = FastAPI()
 
