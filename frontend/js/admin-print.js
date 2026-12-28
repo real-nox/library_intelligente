@@ -1,122 +1,158 @@
-const $ = id => document.getElementById(id);
+// Isolé dans une fonction : admin.js déclare déjà $, call, say… au niveau global.
+(function () {
+  const $ = id => document.getElementById(id);
+  const STATES = {
+    pending: 'En attente', released: 'Autorisé', printing: 'Impression en cours', done: 'Envoyé à l\'imprimante',
+    failed: 'Échec', rejected: 'Refusé', expired: 'Expiré'
+  };
+  let list = [], current = null, quoteTimer = null, rejecting = false, retrying = false, detected = [];
 
-const STATES = {
-  pending: 'En attente de validation', released: 'Autorisé, en attente de l\'agent', printing: 'Impression en cours',
-  done: 'Imprimé', failed: 'Échec de l\'impression', rejected: 'Refusé', expired: 'Expiré'
-};
+  const money = v => v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' DH';
+  const say = (text, bad, id = 'printStatus') => { $(id).textContent = text; $(id).className = bad ? 'bad' : ''; };
+  const url = (code, end = '') => APIS.API_ADMIN_PRINT + '/' + encodeURIComponent(code) + end;
 
-let current = null;
-let timer = null;
-let quoteTimer = null;
-let rejecting = false;
-
-const money = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' DH';
-
-async function call(url, method = 'GET', data) {
-  const r = await fetch(url, {
-    method,
-    headers: data ? { 'Content-Type': 'application/json' } : {},
-    body: data ? JSON.stringify(data) : undefined,
-    credentials: 'include'
-  });
-  const j = await r.json().catch(() => ({ error: 'Réponse invalide du serveur' }));
-  if (r.status === 401) showLogin();
-  if (!r.ok) throw new Error(j.error || 'Erreur');
-  return j;
-}
-
-function say(text, bad) { const s = $('printStatus'); s.textContent = text; s.className = bad ? 'bad' : ''; }
-
-function showLogin() { $('app').hidden = true; $('login').hidden = false; }
-
-function options() {
-  return { copies: Number($('optCopies').value), pages: $('optPages').value.trim(), color: $('optColor').value === 'true' };
-}
-
-function render(job) {
-  current = job;
-  const pending = job.status === 'pending';
-  $('job').hidden = false;
-  $('jobCode').textContent = job.code;
-  $('jobFile').textContent = job.file_name;
-  $('jobTotal').textContent = job.pages_total;
-  $('jobState').textContent = STATES[job.status] || job.status;
-  $('jobExpires').textContent = new Date(job.expires_at).toLocaleString('fr-FR');
-  $('jobError').hidden = !job.error;
-  $('jobError').textContent = job.error || '';
-  $('optCopies').value = job.copies;
-  $('optPages').value = job.page_range || '';
-  $('optColor').value = String(job.color);
-  ['optCopies', 'optPages', 'optColor'].forEach(id => { $(id).disabled = !pending; });
-  $('jobPrice').textContent = money(job.price);
-  $('jobPages').textContent = '';
-  $('printBtn').hidden = !pending;
-  $('rejectBtn').hidden = !pending;
-  rejecting = false;
-  $('rejectBtn').textContent = 'Refuser';
-  const base = APIS.API_ADMIN_PRINT + '/' + encodeURIComponent(job.code) + '/file';
-  $('downloadLink').hidden = !job.has_file;
-  $('downloadLink').href = base + '?download=1';
-  $('jobPreview').hidden = !job.has_file;
-  if (job.has_file) {
-    if ($('jobPreview').dataset.code !== job.code) { $('jobPreview').src = base; $('jobPreview').dataset.code = job.code; }
-  } else {
-    $('jobPreview').removeAttribute('src'); $('jobPreview').dataset.code = '';
+  async function api(target, method = 'GET', data) {
+    const r = await fetch(target, {
+      method, credentials: 'include',
+      headers: data ? { 'Content-Type': 'application/json' } : {},
+      body: data ? JSON.stringify(data) : undefined
+    });
+    const j = await r.json().catch(() => ({ error: 'Réponse invalide du serveur' }));
+    if (r.status === 401 && window.showLogin) window.showLogin();
+    if (!r.ok) throw new Error(j.error || 'Erreur');
+    return j;
   }
-  clearInterval(timer);
-  if (job.status === 'released' || job.status === 'printing') timer = setInterval(refresh, 3000);
-}
 
-async function refresh() {
-  if (!current) return;
-  try { render(await call(APIS.API_ADMIN_PRINT + '/' + encodeURIComponent(current.code))); }
-  catch (e) { say(e.message, true); clearInterval(timer); }
-}
+  function cell(row, content) { const td = row.insertCell(); td.append(content); }
 
-async function load(code) {
-  try { say(''); render(await call(APIS.API_ADMIN_PRINT + '/' + encodeURIComponent(code))); }
-  catch (e) { current = null; $('job').hidden = true; clearInterval(timer); say(e.message, true); }
-}
+  function drawList() {
+    const code = $('codeInput').value.trim().toUpperCase(), state = $('stateFilter').value;
+    const rows = list.filter(j => j.code.includes(code) && (!state || j.status === state));
+    $('printRows').replaceChildren();
+    rows.forEach(j => {
+      const tr = $('printRows').insertRow();
+      const badge = document.createElement('span');
+      badge.className = 'badge-st st-' + j.status;
+      badge.textContent = STATES[j.status] || j.status;
+      const open = document.createElement('button');
+      open.type = 'button'; open.className = 'abtn'; open.textContent = 'Détails';
+      open.onclick = () => { render(j); $('job').scrollIntoView({ behavior: 'smooth' }); };
+      [j.code, j.file_name, new Date(j.created_at).toLocaleString('fr-FR'),
+        j.page_range ? j.page_range + ' / ' + j.pages_total : String(j.pages_total), String(j.copies),
+        j.color ? 'Couleur' : 'N&B', money(j.price), badge, open].forEach(v => cell(tr, v));
+    });
+    if (!rows.length) { const td = $('printRows').insertRow().insertCell(); td.colSpan = 9; td.textContent = 'Aucune demande.'; }
+  }
 
-function requote() {
-  clearTimeout(quoteTimer);
-  quoteTimer = setTimeout(async () => {
-    if (!current || current.status !== 'pending') return;
+  async function loadList() {
     try {
-      const q = await call(APIS.API_ADMIN_PRINT + '/' + encodeURIComponent(current.code) + '/quote', 'POST', options());
-      $('jobPrice').textContent = money(q.price);
-      $('jobPages').textContent = '(' + q.pages + ' page' + (q.pages > 1 ? 's' : '') + ')';
+      list = (await api(APIS.API_ADMIN_PRINT)).jobs;
       say('');
+      drawList();
+      // Suit le statut de la demande ouverte, sans écraser une saisie en cours
+      const fresh = current && list.find(j => j.code === current.code);
+      if (fresh && fresh.status !== current.status) render(fresh);
     } catch (e) { say(e.message, true); }
-  }, 300);
-}
+  }
 
-['optCopies', 'optPages', 'optColor'].forEach(id => { $(id).oninput = requote; });
+  function render(job) {
+    current = job;
+    rejecting = retrying = false;
+    const pending = job.status === 'pending';
+    $('job').hidden = false;
+    $('jobCode').textContent = job.code;
+    $('jobFile').textContent = job.file_name;
+    $('jobTotal').textContent = job.pages_total;
+    $('jobState').textContent = STATES[job.status] || job.status;
+    $('jobExpires').textContent = new Date(job.expires_at).toLocaleString('fr-FR');
+    $('jobError').hidden = !job.error;
+    $('jobError').textContent = job.error || '';
+    $('optCopies').value = job.copies;
+    $('optPages').value = job.page_range || '';
+    $('optColor').value = String(job.color);
+    $('optDuplex').checked = job.duplex;
+    ['optCopies', 'optPages', 'optColor', 'optDuplex'].forEach(id => { $(id).disabled = !pending; });
+    $('jobPrice').textContent = money(job.price);
+    $('printBtn').hidden = $('rejectBtn').hidden = !pending;
+    $('rejectBtn').textContent = 'Refuser';
+    $('retryBtn').textContent = 'Relancer';
+    $('retryBtn').hidden = !(job.has_file && ['failed', 'printing'].includes(job.status));
+    $('downloadLink').hidden = $('jobPreview').hidden = !job.has_file;
+    $('downloadLink').href = url(job.code, '/file?download=1');
+    if (!job.has_file) { $('jobPreview').removeAttribute('src'); $('jobPreview').dataset.code = ''; }
+    else if ($('jobPreview').dataset.code !== job.code) { $('jobPreview').src = url(job.code, '/file'); $('jobPreview').dataset.code = job.code; }
+  }
 
-$('printBtn').onclick = async () => {
-  try {
-    render(await call(APIS.API_ADMIN_PRINT + '/' + encodeURIComponent(current.code) + '/release', 'POST', options()));
-    say('Impression autorisée.');
-  } catch (e) { say(e.message, true); }
-};
+  const options = () => ({
+    copies: Number($('optCopies').value), pages: $('optPages').value.trim(),
+    color: $('optColor').value === 'true', duplex: $('optDuplex').checked
+  });
 
-$('rejectBtn').onclick = async () => {
-  if (!rejecting) { rejecting = true; $('rejectBtn').textContent = 'Confirmer le refus'; return; }
-  try {
-    await call(APIS.API_ADMIN_PRINT + '/' + encodeURIComponent(current.code) + '/reject', 'POST', {});
-    await refresh();
-    say('Document refusé.');
-  } catch (e) { say(e.message, true); }
-};
+  ['optCopies', 'optPages', 'optColor', 'optDuplex'].forEach(id => {
+    $(id).oninput = () => {
+      clearTimeout(quoteTimer);
+      quoteTimer = setTimeout(async () => {
+        try { $('jobPrice').textContent = money((await api(url(current.code, '/quote'), 'POST', options())).price); say(''); }
+        catch (e) { say(e.message, true); }
+      }, 300);
+    };
+  });
 
-$('codeForm').onsubmit = e => {
-  e.preventDefault();
-  $('codeInput').value = $('codeInput').value.trim().toUpperCase();
-  load($('codeInput').value);
-};
+  async function act(end, data, message) {
+    try { await api(url(current.code, end), 'POST', data); render(await api(url(current.code))); await loadList(); say(message); }
+    catch (e) { say(e.message, true); }
+  }
+  $('printBtn').onclick = () => act('/release', options(), 'Impression autorisée.');
+  $('rejectBtn').onclick = () => {
+    if (!rejecting) { rejecting = true; $('rejectBtn').textContent = 'Confirmer le refus'; return; }
+    act('/reject', {}, 'Demande refusée.');
+  };
+  $('retryBtn').onclick = () => {
+    if (!retrying) { retrying = true; $('retryBtn').textContent = 'Rien n\'est sorti ? Confirmer'; return; }
+    act('/retry', {}, 'Demande relancée.');
+  };
 
-fetch(APIS.API_ADMIN + '?action=check', {
-  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}', credentials: 'include'
-}).then(r => r.json()).then(r => {
-  if (r.ok) { $('login').hidden = true; $('app').hidden = false; } else showLogin();
-}).catch(() => { showLogin(); });
+  function showPrinter(p) {
+    $('printerName').textContent = p.name ? p.name + (p.duplex ? ' (recto-verso)' : '') : 'aucune';
+    $('agentState').textContent = p.agent_online ? 'Print Agent connecté.' : 'Print Agent hors ligne : lancez-le sur le PC de l\'imprimante.';
+    detected = p.detected;
+  }
+  async function loadPrinter() {
+    try { const p = await api(APIS.API_ADMIN_PRINT + '/printer'); showPrinter(p); return p; }
+    catch (e) { say(e.message, true, 'printerStatus'); }
+  }
+  $('detectBtn').onclick = async () => {
+    const p = await loadPrinter();
+    if (!p) return;
+    $('printerList').replaceChildren(new Option(detected.length ? 'Choisir…' : 'Aucune détectée', ''), ...detected.map(n => new Option(n, n)));
+    $('printerInput').value = p.name || '';
+    $('printerDuplex').checked = p.duplex;
+    $('printerForm').hidden = false;
+  };
+  $('printerList').onchange = () => { if ($('printerList').value) $('printerInput').value = $('printerList').value; };
+  $('printerSave').onclick = async () => {
+    try {
+      showPrinter(await api(APIS.API_ADMIN_PRINT + '/printer', 'PUT', { name: $('printerInput').value, duplex: $('printerDuplex').checked }));
+      $('printerForm').hidden = true;
+      say('Imprimante enregistrée.', false, 'printerStatus');
+    } catch (e) { say(e.message, true, 'printerStatus'); }
+  };
+
+  $('codeForm').onsubmit = async e => {
+    e.preventDefault();
+    const code = $('codeInput').value.trim().toUpperCase();
+    if (code.length !== 6) return drawList();
+    try { render(await api(url(code))); drawList(); say(''); }
+    catch (err) { $('job').hidden = true; current = null; say(err.message, true); }
+  };
+  $('codeInput').oninput = $('stateFilter').onchange = drawList;
+  $('reloadBtn').onclick = () => { loadList(); loadPrinter(); };
+
+  // Charge à l'ouverture de l'onglet puis actualise toutes les 5 s tant qu'il est visible
+  const visible = () => !$('app').hidden && !$('tab-impressions').hidden;
+  const start = () => { if (visible()) { loadList(); loadPrinter(); } };
+  new MutationObserver(start).observe($('app'), { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(start).observe($('tab-impressions'), { attributes: true, attributeFilter: ['hidden'] });
+  setInterval(start, 5000);
+  start();
+})();
