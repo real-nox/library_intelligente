@@ -51,8 +51,8 @@
     if (!file) { box.textContent = ''; return; }
     const pages = selected(), copies = Number($('printCopies').value), duplex = $('printDuplex').checked;
     const lines = [file.name, 'Pages du document : ' + (total || 'calculé à l\'envoi'),
-      'Pages à imprimer : ' + (pages || (total ? 'plage invalide' : $('printPages').value || 'toutes')),
-      copies + ' copie(s), ' + ($('printColor').value === 'true' ? 'couleur' : 'noir et blanc') + (duplex ? ', recto-verso' : '')];
+    'Pages à imprimer : ' + (pages || (total ? 'plage invalide' : $('printPages').value || 'toutes')),
+    copies + ' copie(s), ' + ($('printColor').value === 'true' ? 'couleur' : 'noir et blanc') + (duplex ? ', recto-verso' : '')];
     if (config && pages && !check()) {
       let price = pages * copies * ($('printColor').value === 'true' ? config.color : config.bw);
       if (duplex && pages > 1) price *= 1 - config.discount / 100;
@@ -111,7 +111,10 @@
     modal.showModal();
     say('');
     try {
-      const r = await fetch(APIS.API_PRINT_CONFIG);
+      const r = await fetch(APIS.API_PRINT_CONFIG, {
+
+        credentials: 'include'
+      });
       if (!r.ok) throw new Error();
       config = await r.json();
     } catch (e) { config = null; }
@@ -137,7 +140,10 @@
     sending = true; $('pmSend').disabled = true;
     say('Envoi en cours…');
     try {
-      const r = await fetch(APIS.API_PRINT_UPLOAD, { method: 'POST', body: data });
+      const r = await fetch(APIS.API_PRINT_UPLOAD, {
+        method: 'POST', body: data,
+        credentials: 'include'
+      });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.code) throw new Error(j.error || 'Envoi refusé par le serveur (' + r.status + ').');
       clearFile();
@@ -152,7 +158,9 @@
     const out = $('trackResult'), code = $('trackCode').value.trim().toUpperCase();
     if (code.length !== 6) { out.textContent = 'Le code contient 6 caractères.'; return; }
     try {
-      const r = await fetch(APIS.API_PRINT + '/' + encodeURIComponent(code));
+      const r = await fetch(APIS.API_PRINT + '/' + encodeURIComponent(code), {
+        credentials: 'include'
+      });
       const j = await r.json();
       out.textContent = r.ok ? 'Demande ' + j.code + ' : ' + (STATES[j.status] || j.status) + '.' : j.error;
     } catch (e) { out.textContent = 'Serveur injoignable.'; }
